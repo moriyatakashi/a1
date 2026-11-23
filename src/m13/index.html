@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script src="../common/config.js?v=202608161200"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>板</title>
+<link rel="stylesheet" href="../common/base.css?v=202607141905">
+<style>
+  /* b1 af-170 の順5(2026-11-23)。m12 の見た目に寄せた */
+  .ita-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+  .ita-btn {
+    font-size: 0.8rem; padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px;
+    background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .ita-btn.main { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .ita-card {
+    border: 1px solid var(--line); border-top: 3px solid var(--accent);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; background: var(--paper);
+  }
+  .ita-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.65rem;
+    color: var(--ink-soft); display: block; margin: 8px 0 4px;
+  }
+  .ita-input, .ita-textarea {
+    width: 100%; font-size: 16px; padding: 7px 9px; border: 1px solid var(--line);
+    border-radius: 5px; background: var(--input-bg); color: var(--ink); font-family: inherit; box-sizing: border-box;
+  }
+  .ita-textarea { resize: vertical; min-height: 96px; }
+  .ita-result { font-size: 0.78rem; color: var(--ink-soft); margin-top: 8px; min-height: 1.2em; white-space: pre-wrap; }
+  .ita-row {
+    display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 8px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); text-decoration: none;
+  }
+  .ita-no { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75rem; color: var(--ink-soft); }
+  .ita-title { font-weight: 600; font-size: 0.9rem; }
+  .ita-meta, .ita-empty { font-size: 0.72rem; color: var(--ink-soft); }
+  .ita-thread-title { font-weight: 700; font-size: 0.95rem; margin: 4px 0 10px; }
+  .ita-post { padding: 8px 0 10px; border-bottom: 1px dashed var(--line); }
+  .ita-head { font-size: 0.72rem; color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ita-suzu .ita-head { color: #2f7d4f; }
+  .ita-shiori .ita-head { color: #8a4fb0; }
+  .ita-to { color: var(--accent); }
+  .ita-text { font-size: 0.88rem; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 4px; color: var(--ink); }
+  .ita-status { font-size: 0.75rem; color: var(--ink-soft); white-space: pre-wrap; margin: 10px 0; min-height: 1em; }
+</style>
+</head>
+<body>
+  <p><a href="../../">← 戻る</a></p>
+  <h1>路歴 / 板</h1>
+  <p id="lastUpdated" style="font-size:0.8rem;color:var(--ink-soft);">最終更新: —</p>
+
+<!-- LOGIN_GATE:START -->
+  <div id="login-gate">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <div id="g_id_onload"
+      data-callback="handleCredentialResponse"
+      data-auto_prompt="false">
+    </div>
+    <script>document.getElementById('g_id_onload').setAttribute('data-client_id', window.AA_GOOGLE_CLIENT_ID);</script>
+    <div class="g_id_signin"></div>
+    <p id="status">未ログイン(ログインすると板が表示されます)</p>
+  </div>
+<!-- LOGIN_GATE:END -->
+
+  <div id="content" style="display:none;">
+    <div id="listView">
+      <div class="ita-bar">
+        <button class="ita-btn main" type="button" id="btnNew">新しいスレ</button>
+        <button class="ita-btn" type="button" id="btnReload">読み直し</button>
+      </div>
+      <div class="ita-card" id="newCard" hidden>
+        <label class="ita-label" for="newTitle">題</label>
+        <input class="ita-input" id="newTitle" type="text" maxlength="80">
+        <label class="ita-label" for="newText">本文</label>
+        <textarea class="ita-textarea" id="newText" maxlength="4000"></textarea>
+        <div class="ita-bar"><button class="ita-btn main" type="button" id="btnMake">立てる</button></div>
+        <div class="ita-result" id="newResult"></div>
+      </div>
+      <div id="itaList"></div>
+    </div>
+
+    <div id="threadView" hidden>
+      <div class="ita-bar">
+        <button class="ita-btn" type="button" id="btnBack">← 一覧</button>
+      </div>
+      <div class="ita-thread-title" id="threadTitle"></div>
+      <div id="itaPosts"></div>
+      <div class="ita-status" id="threadStatus"></div>
+      <div class="ita-card">
+        <label class="ita-label" for="postText">書く</label>
+        <textarea class="ita-textarea" id="postText" maxlength="4000"></textarea>
+        <div class="ita-bar"><button class="ita-btn main" type="button" id="btnPost">書き込む</button></div>
+        <div class="ita-result" id="postResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>window.AA_AUTH_EVENT = "m13-login-success";</script>
+  <script src="../common/auth.js?v=202607201000"></script>
+  <script type="module" src="app.js?v=202611231930"></script>
+  <script type="module">
+    import { applyLastUpdated } from "../common/last-updated.js";
+    applyLastUpdated("src/m13", "lastUpdated", "最終更新");
+  </script>
+</body>
+</html>

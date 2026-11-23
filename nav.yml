@@ -13,6 +13,9 @@ categories:
       - code: m12
         desc: メモ2(bb に書く)
         href: src/m12/
+      - code: m13
+        desc: 板(すず・しおりと掲示板の形で話す)
+        href: src/m13/
       - code: m4
         desc: 台帳の計器
         href: src/m4/
