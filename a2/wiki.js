@@ -71,6 +71,11 @@ export function setupWiki(app) {
   const article = document.querySelector("#wiki-article");
   const heading = document.querySelector("#wiki-page-title");
   const body = document.querySelector("#wiki-body");
+  // 最終更新 日時 誰(b1 ah-196)。家人は aa-lane の wiki-put で書き、updatedBy に名前が入る
+  const meta = document.createElement("p");
+  meta.id = "wiki-meta";
+  meta.className = "wiki-meta";
+  heading.after(meta);
   const edit = document.querySelector("#wiki-edit");
   const form = document.querySelector("#wiki-form");
   const fields = form.querySelector("fieldset");
@@ -189,8 +194,16 @@ export function setupWiki(app) {
     heading.textContent = page?.title ?? "";
     body.replaceChildren();
     if (page) renderMarkdown(body, page.body, pages);
+    meta.textContent = page ? metaText(page) : "";
     showFeedback(page ? id : "");
     status.textContent = id && !page ? "用語が見つかりません。" : pages.size ? "" : "用語はまだありません。";
+  }
+
+  function metaText(page) {
+    const at = page.updatedAt?.toDate?.() ?? (page.updatedAt instanceof Date ? page.updatedAt : null);
+    const when = at ? at.toLocaleString("ja-JP", { dateStyle: "short", timeStyle: "short" }) : "";
+    const who = typeof page.updatedBy === "string" ? page.updatedBy : "";
+    return when || who ? ["最終更新", when, who].filter(Boolean).join(" ") : "";
   }
 
   async function firestore() {
@@ -371,7 +384,7 @@ export function setupWiki(app) {
       const { addDoc, collection, doc, getFirestore, serverTimestamp, updateDoc } = await firestore();
       if (request !== revision) return;
       const db = getFirestore(app);
-      const next = { ...page, updatedAt: serverTimestamp() };
+      const next = { ...page, updatedAt: serverTimestamp(), updatedBy: "Takashi" };
       let savedId = id;
       if (id) {
         await updateDoc(doc(db, "a2Wiki", id), next);
@@ -379,7 +392,7 @@ export function setupWiki(app) {
         savedId = (await addDoc(collection(db, "a2Wiki"), { ...next, createdAt: serverTimestamp() })).id;
       }
       if (request !== revision) return;
-      pages.set(savedId, page);
+      pages.set(savedId, { ...page, updatedAt: new Date(), updatedBy: "Takashi" });
       location.hash = "wiki-" + savedId;
       showPage(savedId);
       status.textContent = "保存しました。";

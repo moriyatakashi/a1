@@ -196,6 +196,7 @@
     #wiki-link-tools, .wiki-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
     #wiki-panel :is(article, li) { overflow-wrap: anywhere; }
     #wiki-body p { margin-block: .65rem; }
+    .wiki-meta { margin-block: -.25rem .5rem; font-size: .8rem; color: #8a8f80; }
 
     h1 {
       margin-block: 2rem;
@@ -279,7 +280,7 @@
     </section>
   </main>
   <script type="module">
-    import { setupWiki } from "./wiki.js?rev=bold-links";
+    import { setupWiki } from "./wiki.js?rev=updated-by";
 
     const authButton = document.querySelector("#auth-button");
     const authMenu = document.querySelector("#auth-menu");
