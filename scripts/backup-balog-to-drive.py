@@ -54,7 +54,7 @@ BACKOFF_BASE_SEC = 2
 # 2026-10-10(ab-166): Rules 第1段で visits・ab・ac などの匿名の読みが閉じた。鍵があれば aa-lane の fs-get
 # (バックアップ専用の読むだけの鍵 backup_key)で読み、無ければ匿名で読む。匿名で 403 のコレクションは
 # 飛ばしてログに出し、ほかの分は取り続ける(1つ読めないだけで全体を落とさない)。
-AA_LANE_URL = "https://asia-northeast2-{project}.cloudfunctions.net/aa-lane"
+AA_LANE_URL = "https://asia-northeast2-{project}.cloudfunctions.net/a1-lane"
 FS_PAGE_SIZE = 300
 
 

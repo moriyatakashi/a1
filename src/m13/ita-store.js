@@ -3,7 +3,7 @@
 // (返し合いは1回まで、などの決まりはマスタの側にある)。鍵ファイルは持たず、Firebase のログインの ID トークンを渡す。
 // 通すかどうかはマスタが決める(持ち主本人のトークンだけ)。レスは礼文の見張りが数分のうちに付ける。
 
-const LANE_URL = "https://asia-northeast2-ab01-9f35a.cloudfunctions.net/aa-lane";
+const LANE_URL = "https://asia-northeast2-ab01-9f35a.cloudfunctions.net/a1-lane";
 const load = () => import("../common/firebase.js");
 
 export const NAMES = { takashi: "Takashi", suzu: "すず", shiori: "しおり" };
