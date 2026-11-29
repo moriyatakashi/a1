@@ -1,7 +1,7 @@
 // app.js — m11「どこまで読んだ」(b1 ah-47・af-9、2026-10-22 礼文)。
 // 漫画のどこまで読んだかを片手・数タップで残す(ac-35「登山の道具」)。作品を選ぶ → 話 +1(巻 +1)→ 残す。
 // Firestore mangaReads/{id} に足すだけ(直さない・消さない)。読む・書くは Takashi 本人だけ(Rules)。
-import { collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { collection, doc, getDocs, setDoc } from "../common/sdk/firestore.js";
 import { db, ensureFirebaseLogin, ensureReadLogin, guardRead, saveErrorText } from "../common/firebase.js";
 import { latestByTitle, lastPlace, clampNum, makeRead, md } from "./reads.js";
 import { esc } from "../common/utils.js";

@@ -1,7 +1,7 @@
 // load.js — 毎日の処理の記録を集める(2026-10-17)。トップの1行(common/job-banner.js)と処理の様子のページ(app.js)が使う。
 // jobStatus・steps は Firestore(読みは Takashi 本人だけ)、バックアップは GitHub Actions の実行結果(a1 は公開レポなので鍵なしで読める)。
 // 1つ読めなくても他は出す(読めなかったものは unknown、トップには出さない)。
-import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { collection, getDocs } from "../common/sdk/firestore.js";
 import { db, ensureReadLogin } from "../common/firebase.js";
 import { CHECKS, fromJobDoc, fromSteps, fromWorkflowRuns, evaluate } from "./jobs.js";
 

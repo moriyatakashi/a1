@@ -32,7 +32,7 @@ export function sortLinks(rows) {
 export async function showHomeLinks(box) {
   let fs, fb, rows;
   try {
-    fs = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js");
+    fs = await import("./sdk/firestore.js");
     fb = await import("./firebase.js");
   } catch (e) {
     return;

@@ -61,7 +61,7 @@ let weightsPromise = null;
 // 書くのは Takashi 本人のみ(Rules の isTakashi)。merge なので、空にした欄は前の値のまま
 export async function saveBonusWeights(weights) {
   const [{ doc, setDoc }, { db, ensureFirebaseLogin }] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js"), import("./firebase.js")]);
+    import("./sdk/firestore.js"), import("./firebase.js")]);
   await ensureFirebaseLogin();
   await setDoc(doc(db, "scoreConfig", "weights"), { ...weights, at: new Date().toISOString(), by: "takashi" }, { merge: true });
   weightsPromise = null; // 次の loadBonusWeights で読み直す
@@ -73,7 +73,7 @@ export function loadBonusWeights() {
     weightsPromise = (async () => {
       try {
         const [{ doc, getDoc }, { db, ensureReadLogin, guardRead }] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js"), import("./firebase.js")]);
+          import("./sdk/firestore.js"), import("./firebase.js")]);
         await ensureReadLogin();
         const snap = await guardRead(() => getDoc(doc(db, "scoreConfig", "weights")));
         return mergeWeights(snap.exists() ? snap.data() : null);

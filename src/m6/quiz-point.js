@@ -18,7 +18,7 @@ export function saveBank(n) {
 export async function fetchQuizPoints() {
   try {
     const [{ collection, getDocs, query, where }, { db, ensureReadLogin }] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js"), import("../common/firebase.js"),
+      import("../common/sdk/firestore.js"), import("../common/firebase.js"),
     ]);
     await ensureReadLogin(); // ab-162
     const snap = await getDocs(query(collection(db, "pointEvents"), where("catalogId", "==", "map_quiz")));
@@ -31,7 +31,7 @@ export async function fetchQuizPoints() {
 // 1点書く。成功したら true。
 export async function writeQuizPoint() {
   const [{ doc, setDoc }, { db, ensureFirebaseLogin }] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js"), import("../common/firebase.js"),
+    import("../common/sdk/firestore.js"), import("../common/firebase.js"),
   ]);
   await ensureFirebaseLogin();
   await setDoc(doc(db, "pointEvents", crypto.randomUUID()), {

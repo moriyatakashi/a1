@@ -5,7 +5,7 @@ import { isDenied } from "../common/utils.js";
 import { fetchAllAh, fetchOpenOf } from "../m3/af-store.js";
 import { gates, morning, MORNING_BC } from "./bc.js?v=202611200800";
 
-const SDK = "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const SDK = "../common/sdk/firestore.js";
 
 // bc の note を読む(朝の課題、ah-202。形は m12 の fetchBbNotes と同じ)
 async function fetchBcNotes(id) {

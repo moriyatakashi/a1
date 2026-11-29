@@ -2,7 +2,7 @@
 // iPhone のショートカットが毎晩 23:50 に aa-lane の steps-set で書く Firestore steps/{日付} を読むだけ(書かない)。
 // 週ごとの棒グラフ、棒を押すとその週の日ごとの数字(すま 10/13 Takashi の答え Q5 B)。点数には入れない(10/9)。
 // steps の読みは Takashi 本人だけ(Rules)なので、Firebase のログインが要る(読めないときは common/firebase.js の帯)。
-import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { collection, getDocs } from "../common/sdk/firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
 import { esc } from "../common/utils.js";
 import { groupByWeek, dailyAverage, md, WEEKDAYS } from "./steps.js";

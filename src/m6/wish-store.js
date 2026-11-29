@@ -3,7 +3,7 @@
 // 読みは誰でも、置く・外すは Takashi 本人だけ(Rules)。直すことはしない(置き直す)。かなったかどうかは書かず、訪問から決める(geo.js)。
 // Firebase は使うときだけ読み込む(quiz-point.js と同じ)。
 
-const SDK = "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const SDK = "../common/sdk/firestore.js";
 const load = () => Promise.all([import(SDK), import("../common/firebase.js")]);
 
 export async function fetchWishes() {

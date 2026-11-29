@@ -1,7 +1,7 @@
 // app.js — m9「打倒あすけん」(ab-177、2026-10-12 すま)。
 // 食べる前に候補を選ぶと、1食ずつの点と1日の合計を予測する。表は同じフォルダの foods.json(Q6 C: 最初は a1 のファイル)。
 // 選んだものは残さない(Q8 A)。開き直すと空に戻る。
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { doc, getDoc } from "../common/sdk/firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
 import { mealSummary, daySummary, missingText, MEAL_BONUS, stepsText } from "./score.js";
 import { esc } from "../common/utils.js";

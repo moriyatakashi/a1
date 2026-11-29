@@ -4,7 +4,7 @@
 // 直すのは「済み」と noteMeta(note を足した印)だけ。書き足しは note で。
 // Firebase は使うときだけ読み込む(wish-store.js と同じ)。
 
-const SDK = "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const SDK = "../common/sdk/firestore.js";
 const load = () => Promise.all([import(SDK), import("../common/firebase.js")]);
 
 const BY = "takashi";

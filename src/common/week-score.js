@@ -108,7 +108,7 @@ export function weekScore(weekKey, { scores = {}, bonuses = {}, pointEvents = []
 }
 
 // ---- 読み込み(ブラウザ)。1回読んだらこのページの間は使い回す ----
-const SDK = "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const SDK = "./sdk/firestore.js";
 let inputsPromise = null;
 
 async function loadInputs() {

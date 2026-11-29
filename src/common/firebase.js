@@ -3,9 +3,9 @@
 // 読みも Rules で絞っている(ab-162、読む前のログインは下の ensureReadLogin)。書きは Takashi 本人のみ(Rules の isTakashi)で、Firebase Auth のログインが要る。
 // ログインは GSI のIDトークンがあればそれを渡し(Firebase 側で m1 のクライアントIDを許可済み)、無ければポップアップ。
 // Firebase 側がログインを覚えるので、ポップアップは初回だけ。apiKey は公開前提の値(認可は Firestore の rules 側)。
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
-import { getAuth, GoogleAuthProvider, signInWithCredential, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+import { initializeApp } from "./sdk/app.js";
+import { getFirestore } from "./sdk/firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithCredential, signInWithPopup, signOut } from "./sdk/auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDuPw8nMuFWx8ghV5ZeBGETeiNII3uk4l8",

@@ -2,8 +2,8 @@
 // ab-53(2026-10-03): 正本は Firestore(Azure の /api/visits・/api/points は書き込み 410、読みは Firestore を返す)。
 // 読みは誰でも、書きは Takashi 本人のみ(Rules)。ログインは firebase.js の ensureFirebaseLogin。
 import { collection, doc, getDoc, getDocs, getCountFromServer, setDoc, writeBatch, arrayUnion, increment }
-  from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+  from "./sdk/firestore.js";
+import { getAuth } from "./sdk/auth.js";
 import { db, ensureFirebaseLogin, ensureReadLogin, guardRead } from "./firebase.js";
 import { roundPointFor, ROUND_RULE } from "./visit-round.js";
 import { bridgePointFor, BRIDGES, BRIDGE_POINTS } from "./visit-bridge.js";

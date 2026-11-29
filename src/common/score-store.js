@@ -3,7 +3,7 @@
 // 2026-10-02: x4 が Azure に PUT し続けて「保存に失敗しました」になっていたため、m1 の実装をここへ切り出して共用にした。
 // 読みは誰でも(Rules)。書きは Takashi 本人のみ(Rules の isTakashi)で、Firebase Auth のログインが要る。
 // Firebase の初期化とログインは common/firebase.js(visit-store.js と共用、ab-53 で切り出し)。
-import { collection, doc, getDoc, getDocs, setDoc, addDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, setDoc, addDoc } from "./sdk/firestore.js";
 import { db, ensureFirebaseLogin, ensureReadLogin, guardRead, saveErrorText } from "./firebase.js";
 
 export { saveErrorText };

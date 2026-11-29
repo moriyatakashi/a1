@@ -3,7 +3,7 @@
 // 番号(seq)は _meta/bb_seq を1つ進めるのと同じトランザクションで決める(aa-lane と同じカウンタ。番号が重ならない)。
 // 種類(kind)はメモに固定。固定作業の頭の文字は題に手で書く。
 
-const SDK = "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const SDK = "../common/sdk/firestore.js";
 const load = () => Promise.all([import(SDK), import("../common/firebase.js")]);
 
 const BY = "takashi";

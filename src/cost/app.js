@@ -1,6 +1,6 @@
 // app.js — 課金の指数(ab-171、2026-10-17 利尻)。トップの一覧に載せない別のページ(Takashi 10/11 Q3 A)。
 // 礼文が週1回 aa-lane の cost-index-set で書く Firestore costIndex を読むだけ(書かない)。読みは Takashi 本人だけ(Rules)。
-import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { collection, getDocs } from "../common/sdk/firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
 import { esc } from "../common/utils.js";
 import { seriesByProvider, zeroStreak, points, md } from "./cost.js";

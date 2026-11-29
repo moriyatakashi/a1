@@ -28,7 +28,7 @@ export function renderRows(rows) {
 }
 
 export async function showHouseLimits(el) {
-  const { collection, getDocs } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js");
+  const { collection, getDocs } = await import("./sdk/firestore.js");
   const { db, ensureReadLogin } = await import("./firebase.js");
   await ensureReadLogin();
   const snap = await getDocs(collection(db, "houseLimits"));
