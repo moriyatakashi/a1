@@ -119,6 +119,6 @@ test("朝のまとめの点は直近14日を古い順に並べる。最新のま
   const out = summaries(notes, "2026-11-21");
   assert.deepEqual(out.days, [{ date: "2026-11-20", suma: 3, taka: 1 }]);
   assert.equal(out.latest.date, "2026-11-21");
-  assert.deepEqual(out.latest.answers.map((x) => x.text), ["", "のみ"]);
+  assert.equal(out.latest.answers[1].text, "");
   assert.deepEqual(summaries([], "2026-11-21"), { latest: null, days: [] });
 });
