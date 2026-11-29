@@ -3,7 +3,7 @@
 // config.jsを自分でimportする(ba-9追補)。HTML側の<script>読込に依存しないため、
 // 旧index.htmlがキャッシュされた端末でも壊れない(2026-07-16の表示不具合の恒久対策)。
 import "../common/config.js";
-import { todayStr } from "../common/utils.js";
+import { todayStr, jstHHMM } from "../common/utils.js";
 // ab-53(2026-10-03): 訪問は Firestore(visits)を直接読み書きする。初訪問の加点もそこで付ける。
 import { fetchVisits, saveVisit } from "../common/visit-store.js";
 import { saveErrorText } from "../common/firebase.js";
@@ -205,7 +205,8 @@ function initVisitInput() {
 
   // 日時は「追加」を押した時刻で記録する(ab-159、2026-10-10)。開いた時刻のままだと、開きっぱなしで押すとずれる。
   // 自分で書き換えたとき(あとから入れる)だけ、その値を使う
-  const nowHHMM = () => { const n = new Date(); return String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); };
+  // 時刻も日本時間(日付の todayStr と組、ah-198)
+  const nowHHMM = () => jstHHMM();
   let dateTouched = false, timeTouched = false;
   elDateInput.value = todayStr();
   elTimeInput.value = nowHHMM();

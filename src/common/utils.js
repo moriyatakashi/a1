@@ -39,10 +39,15 @@ export function jstDay(t = Date.now()) {
   return new Date(new Date(t).getTime() + 9 * 3600000).toISOString().slice(0, 10);
 }
 
+// 日本時間の時:分(HH:MM)。jstDay と組で使う(m2・m8 の記録の時刻、ah-198)
+export function jstHHMM(t = Date.now()) {
+  return new Date(new Date(t).getTime() + 9 * 3600000).toISOString().slice(11, 16);
+}
+
 // m1/n2共通: 今日の日付をYYYY-MM-DD形式で返す
-// 注意: これだけは端末の時刻帯で数える(jstDay と違う)。日本以外の時刻帯の端末では日の変わり目がずれる。直すかは Takashi に聞く(ah-198)
+// 2026-11-30(ah-198、Takashi「直して」): 端末の時刻帯でなく日本時間で数える。日本以外の時刻帯の端末でも日付が変わらない
 export function todayStr() {
-  return new Date().toLocaleDateString("sv-SE");
+  return jstDay();
 }
 
 // タグ文字列をパース(スペース・カンマ・読点で区切る)
