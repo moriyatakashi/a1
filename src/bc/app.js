@@ -3,7 +3,7 @@
 import "../common/config.js";
 import { isDenied } from "../common/utils.js";
 import { fetchAllAh, fetchOpenOf } from "../m3/af-store.js";
-import { gates, morning, MORNING_BC } from "./bc.js?v=202611200800";
+import { gates, morning, summaries, MORNING_BC } from "./bc.js?v=202611300222";
 
 const SDK = "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
@@ -60,13 +60,16 @@ async function render() {
 
 const mmdd = (iso) => iso.slice(5).replace("-", "/");
 
-// 朝の課題(ah-202): bc-4 の【朝の課題】【課題の判定】から、いちばん新しい a・b・c と直近7日の n/3
+// 朝の課題(ah-202): bc-4 の【朝の課題】【課題の判定】から、いちばん新しい a・b・c と直近7日の n/3。
+// 足す欄(ah-202 の新7つの関門): 【朝のまとめ】から 家人の答え(筑波・有田)と、直近14日の朝の点の推移(すま・Takashi の n/6)
 async function renderMorning(bc) {
   const box = document.getElementById("morning");
   if (!bc) { box.textContent = ""; return; }
-  let m;
+  let m, s, notes;
   try {
-    m = morning(await fetchBcNotes(bc.id), today());
+    notes = await fetchBcNotes(bc.id);
+    m = morning(notes, today());
+    s = summaries(notes, today());
   } catch (e) {
     box.textContent = "朝の課題: 読めませんでした: " + (e.message || e);
     return;
@@ -94,7 +97,34 @@ async function renderMorning(bc) {
       el("span", { class: "morning-n" }, d.n === null ? "–" : `${d.n}/3`),
       el("span", { class: "morning-date" }, mmdd(d.date))));
   }
-  box.append(head, sub, items, days);
+  box.append(head, sub, items, days, renderAnswers(s.latest), renderPoints(s.days));
+}
+
+// 家人の答え(筑波・有田の結論を1行ずつ)。まとめが無ければ空
+function renderAnswers(latest) {
+  if (!latest) return "";
+  const list = el("ul", { class: "morning-answers" });
+  for (const a of latest.answers) {
+    list.append(el("li", { class: "morning-answer" }, el("span", { class: "kid-key" }, a.who), el("span", { class: "kid-title" }, a.text || "—")));
+  }
+  return el("div", { class: "morning-section" }, el("p", { class: "morning-sub" }, `家人の答え(${mmdd(latest.date)})`), list);
+}
+
+// 朝の点の推移(直近14日、すまと Takashi の n/6 を2本並べる)。点なしは「—」
+function renderPoints(days) {
+  const wrap = el("div", { class: "morning-section" }, el("p", { class: "morning-sub" }, "朝の点の推移(すま・Takashi、n/6)"));
+  if (!days.length) { wrap.append(el("p", { class: "empty" }, "まだありません")); return wrap; }
+  const row = el("div", { class: "morning-points" });
+  for (const d of days) {
+    const bar = (who, n) => el("span", { class: `morning-pbar ${who}`, title: `${who} ${n === null ? "—" : n + "/6"}` },
+      el("span", { class: "morning-pfill", style: `height:${n === null ? 0 : (n / 6) * 100}%` }));
+    row.append(el("span", { class: "morning-pday" },
+      el("span", { class: "morning-pair" }, bar("suma", d.suma), bar("taka", d.taka)),
+      el("span", { class: "morning-date" }, mmdd(d.date)),
+      el("span", { class: "morning-n" }, `${d.suma === null ? "—" : d.suma}・${d.taka === null ? "—" : d.taka}`)));
+  }
+  wrap.append(row);
+  return wrap;
 }
 
 window.aaWhenLoggedIn(render);

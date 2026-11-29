@@ -43,6 +43,18 @@
   .morning-day { display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; color: var(--ink-soft); }
   .morning-bar { display: flex; align-items: flex-end; width: 12px; height: 24px; background: var(--cat-line, var(--line)); border-radius: 2px; }
   .morning-bar > span { display: block; width: 100%; background: #2e8b57; border-radius: 2px; }
+  /* 2026-11-30(b1 ah-202 の足す欄): 家人の答え・朝の点の推移(すま・Takashi の n/6、直近14日) */
+  .morning-section { margin-top: 10px; }
+  .morning-answers { list-style: none; margin: 0; padding: 0; }
+  .morning-answer { display: flex; gap: 8px; align-items: baseline; font-size: 0.8rem; padding: 4px 0; border-top: 1px solid var(--cat-line, var(--line)); }
+  .morning-points { display: flex; gap: 6px; overflow-x: auto; margin-top: 6px; }
+  .morning-pday { display: flex; flex-direction: column; align-items: center; font-size: 0.6rem; color: var(--ink-soft); min-width: 22px; }
+  .morning-pair { display: flex; align-items: flex-end; gap: 2px; width: 22px; height: 40px; }
+  .morning-pbar { display: flex; align-items: flex-end; width: 9px; height: 100%; background: var(--cat-line, var(--line)); border-radius: 2px; }
+  .morning-pbar > .morning-pfill { display: block; width: 100%; border-radius: 2px; }
+  .morning-pbar.suma > .morning-pfill { background: #4a7fb5; }
+  .morning-pbar.taka > .morning-pfill { background: #d9822b; }
+  .morning-pday .morning-n { font-size: 0.55rem; }
 </style>
 </head>
 <body>
@@ -71,7 +83,7 @@
 
   <script>window.AA_AUTH_EVENT = "bc-login-success";</script>
   <script src="../common/auth.js?v=202607201000"></script>
-  <script type="module" src="app.js?v=202611200800"></script>
+  <script type="module" src="app.js?v=202611300222"></script>
   <script type="module">
     import { applyLastUpdated } from "../common/last-updated.js";
     applyLastUpdated("src/bc", "lastUpdated", "最終更新");
