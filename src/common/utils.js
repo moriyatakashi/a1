@@ -33,7 +33,14 @@ export function findClassification(tags) {
   return tagArray.find((t) => CLASSIFICATIONS.includes(t)) || null;
 }
 
+// 日本時間の日付(YYYY-MM-DD)。t は ms・Date・ISO 文字列のどれでもよい。端末の時刻帯によらない(ah-198、すまの見立て8)。
+// 以前は today-panel・weather・m3・m4・m9・m10・m11 にそれぞれ同じ式があった
+export function jstDay(t = Date.now()) {
+  return new Date(new Date(t).getTime() + 9 * 3600000).toISOString().slice(0, 10);
+}
+
 // m1/n2共通: 今日の日付をYYYY-MM-DD形式で返す
+// 注意: これだけは端末の時刻帯で数える(jstDay と違う)。日本以外の時刻帯の端末では日の変わり目がずれる。直すかは Takashi に聞く(ah-198)
 export function todayStr() {
   return new Date().toLocaleDateString("sv-SE");
 }

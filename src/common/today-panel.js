@@ -3,9 +3,11 @@
 // このファイル自体をボタンを押したときに import する。ページを開いただけでは何も取りに行かない。
 // 出すもの: 1. 今日の得点 / 2. 今週の週次得点が先週まであと何点か / 3. 運勢(日付で決まるおみくじ、スコアとは無関係)
 
-// 日付は日本時間で数える(m1 の毎日スコアと同じ)
+import { jstDay } from "./utils.js";
+
+// 日付は日本時間で数える(m1 の毎日スコアと同じ)。中身は utils の jstDay(ah-198)
 export function jstDate(now = new Date()) {
-  return new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  return jstDay(now);
 }
 
 // ISO 週(月曜はじまり)。weekly-scores の週キー "YYYY-Www" と同じ数え方

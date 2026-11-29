@@ -1,5 +1,6 @@
 // reads.js — m11「どこまで読んだ」(b1 ah-47・af-9、2026-10-22 礼文)。画面に依らない計算だけ(テストは reads.test.mjs)。
 // mangaReads は足すだけ(直さない・消さない)なので、作品ごとに一番新しい1件が「今どこまで」。
+import { jstDay } from "../common/utils.js";
 
 export const MAX_NUM = 9999; // Rules の vol・ch の上限
 export const MAX_TEXT = 60; // Rules の title・place の上限
@@ -34,7 +35,7 @@ export function makeRead({ title, vol, ch, place }, now = new Date()) {
   if (!t || t.length > MAX_TEXT) return null;
   const p = String(place || "").trim().slice(0, MAX_TEXT);
   const iso = now.toISOString();
-  const date = new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10); // JST の今日
+  const date = jstDay(now); // JST の今日
   const read = { title: t, vol: clampNum(vol), ch: clampNum(ch), date, createdAt: iso, by: "takashi" };
   if (p) read.place = p;
   return read;

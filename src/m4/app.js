@@ -4,7 +4,7 @@
 // config.jsを自分でimportする(ba-9追補)。HTML側の<script>読込に依存しないため、
 // 旧index.htmlがキャッシュされた端末でも壊れない(2026-07-16の表示不具合の恒久対策)。
 import "../common/config.js";
-import { esc as escapeHtml } from "../common/utils.js";
+import { esc as escapeHtml, jstDay } from "../common/utils.js";
 // ab は Firestore(ab01-9f35a)の abThreads とサブコレクション notes。Rules で誰でも読めるので匿名の REST GET。
 const AB_FS = "https://firestore.googleapis.com/v1/projects/ab01-9f35a/databases/(default)/documents/abThreads";
 const AC_FS = AB_FS.replace(/abThreads$/, "acThreads"); // ac(決まったこと)。閉じない代わりに reviewedAt(最終見直し日)を持つ
@@ -479,7 +479,7 @@ function renderNow(threads, acStale = [], ledgers = {}) {
 }
 
 // --- 日付まわり(JST) ---
-const jstDate = (iso) => new Date(new Date(iso).getTime() + 9 * 3600000).toISOString().slice(0, 10);
+const jstDate = (iso) => jstDay(iso);
 const mdLabel = (ymd) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}`;
 function whenLabel(iso) {
   const j = new Date(new Date(iso).getTime() + 9 * 3600000).toISOString();

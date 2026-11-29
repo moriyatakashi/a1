@@ -4,7 +4,7 @@
 import { doc, getDoc } from "../common/sdk/firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
 import { mealSummary, daySummary, missingText, MEAL_BONUS, stepsText } from "./score.js";
-import { esc } from "../common/utils.js";
+import { esc, jstDay } from "../common/utils.js";
 
 const ORDER = ["主食", "たんぱく", "野菜", "果物", "乳", "その他"];
 const $ = (id) => document.getElementById(id);
@@ -64,7 +64,7 @@ function buildGroups() {
 // 今日の歩数(ab-177 Q4 A、2026-10-17 すま)。点には入れない、並べて見せるだけ。
 // steps/{日付} を今日と昨日の2件だけ読む(コレクション全体は読まない、ac-19)。書かない。
 // 読めなくても食べ物の表は使えるように、失敗は一言だけ出して止めない。
-const jstDate = (offsetDays) => new Date(Date.now() + 9 * 3600000 - offsetDays * 86400000).toISOString().slice(0, 10);
+const jstDate = (offsetDays) => jstDay(Date.now() - offsetDays * 86400000);
 async function showSteps() {
   const el = $("steps");
   try {

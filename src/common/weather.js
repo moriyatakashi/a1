@@ -2,13 +2,15 @@
 // 鍵の要らない気象庁の予報 JSON(大阪府)をブラウザから直接読む。サーバー・鍵・コレクションは使わない。
 // 天気と降水確率は大阪府の区域、気温は大阪の地点(東大阪に一番近い気象庁の地点)。
 // ログインしたときだけ呼ぶ(公開ページで住んでいる地域が分からないように)。取れなければ1行だけ出し、ほかは止めない。
-export const JMA_URL = "https://www.jma.go.jp/bosai/forecast/data/forecast/270000.json";
+import { jstDay } from "./utils.js";
+
+export const JMA_URL ="https://www.jma.go.jp/bosai/forecast/data/forecast/270000.json";
 
 const day = (t) => String(t).slice(0, 10);
 const hour = (t) => String(t).slice(11, 13);
 
 // 日本時間の今日(YYYY-MM-DD)。気象庁の時刻は +09:00 付きなので先頭10字と比べる
-export const jstToday = (now = Date.now()) => new Date(now + 9 * 3600000).toISOString().slice(0, 10);
+export const jstToday = (now = Date.now()) => jstDay(now);
 
 // 気象庁の forecast JSON から今日の分を抜く。天気が無ければ投げる(=取れなかった扱い)
 export function parseJma(data, today) {

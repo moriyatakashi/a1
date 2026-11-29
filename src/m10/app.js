@@ -4,13 +4,13 @@
 // steps の読みは Takashi 本人だけ(Rules)なので、Firebase のログインが要る(読めないときは common/firebase.js の帯)。
 import { collection, getDocs } from "../common/sdk/firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
-import { esc } from "../common/utils.js";
+import { esc, jstDay } from "../common/utils.js";
 import { groupByWeek, dailyAverage, md, WEEKDAYS } from "./steps.js";
 
 const SHOW_WEEKS = 12;
 const $ = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString("ja-JP");
-const todayJst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const todayJst = () => jstDay();
 
 let weeks = [];
 let cur = -1;

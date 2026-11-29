@@ -4,6 +4,8 @@
 // 直すのは「済み」と noteMeta(note を足した印)だけ。書き足しは note で。
 // Firebase は使うときだけ読み込む(wish-store.js と同じ)。
 
+import { jstDay } from "../common/utils.js";
+
 const SDK = "../common/sdk/firestore.js";
 const load = () => Promise.all([import(SDK), import("../common/firebase.js")]);
 
@@ -121,7 +123,7 @@ export function ahCounts(threads, now = Date.now()) {
 // 見直す日を日本の日付で過ぎたものは late。b1 の run_lock.overdue と同じ決まり
 export const HOLD = "保留";
 export function ahHeld(threads, now = Date.now()) {
-  const today = new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const today = jstDay(now);
   return threads.filter((t) => t.state === HOLD).sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0))
     .map((t) => ({ ...t, late: !!t.holdReview && t.holdReview < today }));
 }
@@ -137,7 +139,7 @@ const KAJIN = /礼文|利尻|すま|天売/;
 const TAKASHI = /Takashi|たかし|タカシ/i;
 export function noTakashiTodo(t, now = Date.now()) {
   if (!t.waitUntil) return false;
-  const today = new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const today = jstDay(now);
   if (t.waitUntil > today) return true;
   const f = t.waitFor || "";
   return KAJIN.test(f) && !TAKASHI.test(f);
