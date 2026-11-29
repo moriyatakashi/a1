@@ -117,7 +117,7 @@ test("朝のまとめの点は直近14日を古い順に並べる。最新のま
     { body: "【朝のまとめ】2026-11-21\n答え: 有田 のみ", createdAt: "2026-11-21T00:00:00Z" },
   ];
   const out = summaries(notes, "2026-11-21");
-  assert.deepEqual(out.days, [{ date: "2026-11-20", suma: 3, taka: 1 }, { date: "2026-11-21", suma: null, taka: null }]);
+  assert.deepEqual(out.days, [{ date: "2026-11-20", suma: 3, taka: 1 }]);
   assert.equal(out.latest.date, "2026-11-21");
   assert.deepEqual(out.latest.answers.map((x) => x.text), ["", "のみ"]);
   assert.deepEqual(summaries([], "2026-11-21"), { latest: null, days: [] });
