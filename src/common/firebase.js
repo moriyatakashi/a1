@@ -1,6 +1,6 @@
 // firebase.js — Firebase ab01-9f35a の初期化と、書き込み前のログイン。score-store.js(毎日スコア)と
 // visit-store.js(訪問、ab-53)で共用する(initializeApp を2回呼ぶとエラーになるので、ここで1回だけ)。
-// 読みは誰でも(Rules)。書きは Takashi 本人のみ(Rules の isTakashi)で、Firebase Auth のログインが要る。
+// 読みも Rules で絞っている(ab-162、読む前のログインは下の ensureReadLogin)。書きは Takashi 本人のみ(Rules の isTakashi)で、Firebase Auth のログインが要る。
 // ログインは GSI のIDトークンがあればそれを渡し(Firebase 側で m1 のクライアントIDを許可済み)、無ければポップアップ。
 // Firebase 側がログインを覚えるので、ポップアップは初回だけ。apiKey は公開前提の値(認可は Firestore の rules 側)。
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";

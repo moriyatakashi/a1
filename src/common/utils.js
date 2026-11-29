@@ -26,17 +26,6 @@ export function fmtTs(iso) {
 // まだ確定仕様(ba-32の後継として)には昇格していない試運転中の分類だが、
 // 分類の予約語自体はここで先に6つに拡張しておく(ba-181残タスク)。
 export const CLASSIFICATIONS = ["案件", "確定仕様", "気づき", "保留論点", "旧仕様", "記録"];
-export const CLS_KEY = {
-  "案件": "anken",
-  "確定仕様": "shiyou",
-  "気づき": "kizuki",
-  "保留論点": "horyu",
-  "旧仕様": "kyuushiyou",
-  "記録": "kiroku"
-};
-
-// by(claude-pc/claude-mobile/takashi)の表示名。react等、誰の反応かを画面に出す時に使う。
-export const BY_LABEL = { "claude-pc": "利尻", "claude-mobile": "すまさん", "takashi": "takashi" };
 
 // tagsから予約語を抽出
 export function findClassification(tags) {
@@ -47,17 +36,6 @@ export function findClassification(tags) {
 // m1/n2共通: 今日の日付をYYYY-MM-DD形式で返す
 export function todayStr() {
   return new Date().toLocaleDateString("sv-SE");
-}
-
-// ba/m1/n2共通: POST bodyに認証情報(auth.jsがwindow.__credentialへ格納)を付与する
-export function withCredential(body = {}) {
-  return { ...body, credential: window.__credential };
-}
-
-// tagsから自由タグ(予約語以外)を抽出
-export function filterFreeTags(tags) {
-  const tagArray = Array.isArray(tags) ? tags : [];
-  return tagArray.filter((t) => !CLASSIFICATIONS.includes(t));
 }
 
 // タグ文字列をパース(スペース・カンマ・読点で区切る)
