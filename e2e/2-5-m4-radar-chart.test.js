@@ -7,30 +7,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { routeFirebaseStub, baArchiveOf } from "./firebase-stub.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
-
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
 
 // T1: claude-pc(確定仕様タグ)→takashi(気づきタグで上書き)。参加=claude-pc,takashi。分類=気づき(最新)。
 // T2: claude-mobile(案件タグ)のみ。参加=claude-mobile。分類=案件。
@@ -71,7 +51,7 @@ test("m4: noteMeta があれば notes を読まずに同じ集計になる(ab-97
 
 async function checkBc(abRoutes, expectedNoteFetches) {
   const notesFetched = [];
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const port = server.address().port;
   const browser = await chromium.launch();
   try {

@@ -4,30 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeFirebaseStub } from "./firebase-stub.js";
 import { chromium } from "playwright";
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { FAKE_GOOGLE_CREDENTIAL, useTestOwner } from "./test-owner.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
-
 const VISITS = {
   v1: { place: "大阪市 北区", date: "2026-09-20", time: "10:00", memo: "", lat: 34.70, lng: 135.50,
         pref: "大阪府", city: "大阪市", town: "北区", autoPointGranularity: "town", createdAt: "2026-09-20T01:00:00.000Z", by: "takashi" },
@@ -35,7 +15,7 @@ const VISITS = {
 
 // address: nominatim が返す住所(null なら住所が取れない)。waitBeforePress: 開いてから押すまでの時間(ms)
 async function pressHere(address, { waitBeforePress = 0 } = {}) {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ timezoneId: "Asia/Tokyo", geolocation: { latitude: 34.69, longitude: 135.52 }, permissions: ["geolocation"] });

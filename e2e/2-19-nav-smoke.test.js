@@ -6,12 +6,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as yaml from "js-yaml";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = {
@@ -23,21 +22,6 @@ const MIME = {
 // (増やすときは「なぜ許容か」をコメントに残す。)
 const ALLOW_PAGE_ERRORS = {
 };
-
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
 
 const nav = yaml.load(fs.readFileSync(path.join(ROOT, "nav.yml"), "utf8"));
 const HREFS = nav.categories.flatMap((c) => c.items.map((i) => i.href)).filter((h) => h && h.startsWith("src/"));
@@ -55,7 +39,7 @@ test("nav.ymlの全リンク先が実在する", () => {
 });
 
 test("nav.ymlの全ページがローカルの404・スクリプトエラーなしで開く", async () => {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const origin = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
   const problems = [];

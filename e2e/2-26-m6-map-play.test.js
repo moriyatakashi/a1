@@ -4,32 +4,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeFirebaseStub } from "./firebase-stub.js";
 import { chromium } from "playwright";
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = {
   ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".geojson": "application/json",
 };
-
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
 
 const v = (place, date, pref, lat, lng) => ({ place, date, time: "10:00", pref, lat, lng, by: "takashi" });
 const VISITS = {
@@ -40,7 +24,7 @@ const VISITS = {
 const SCORES = { "2026-09-20": { score: 80 }, "2026-09-21": { score: 90 }, "2026-09-22": { score: 70 } };
 
 test("m6: 訪問と点数を読んで、制覇数・県の集計・スタンプ・クイズが出る", async () => {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
@@ -260,7 +244,7 @@ test("m6: 訪問と点数を読んで、制覇数・県の集計・スタンプ�
 // 同日(ab-84 の1): 願望マップ。wishes を読んで、かなった(訪問が1km以内)かを出す。
 // 地図をタップして置く・名城から入れる・外す が wishes に書かれる(書くのは Takashi 本人、Rules)。
 test("m6: 願望マップ(行きたい場所を置く・名城から入れる・外す)", async () => {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();

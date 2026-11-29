@@ -6,30 +6,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { routeFirebaseStub, baArchiveOf } from "./firebase-stub.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
-
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
 
 const hoursAgo = (n) => new Date(Date.now() - n * 3600000).toISOString();
 const jstDate = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
@@ -74,7 +54,7 @@ const AB_ROUTES = {
 };
 
 test("m4: 待ち・最近の動き・流れ・投稿者の名前(ab-45)", async () => {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();

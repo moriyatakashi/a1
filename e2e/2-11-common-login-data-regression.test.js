@@ -8,30 +8,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeFirebaseStub, baArchiveOf } from "./firebase-stub.js";
 import { chromium } from "playwright";
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { FAKE_GOOGLE_CREDENTIAL, useTestOwner } from "./test-owner.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".geojson": "application/json" };
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
-
 // btoa()はASCII専用のため、日本語などマルチバイト文字を含む名前は使わない
 
 const BA_FIXTURE = [
@@ -65,7 +45,7 @@ const PAGES = {
 
 for (const [pageName, spec] of Object.entries(PAGES)) {
   test(`${pageName}: クリーンな状態からログイン→config.js解決→データ表示まで壊れていない(ba-9)`, async () => {
-    const server = await serveStatic();
+    const server = await serveStatic(MIME);
     const port = server.address().port;
     const browser = await chromium.launch();
     try {

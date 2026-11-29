@@ -6,37 +6,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
-import http from "node:http";
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { jstDate, isoWeekKey } from "../src/common/today-panel.js";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { routeFirebaseStub } from "./firebase-stub.js";
 import { FAKE_GOOGLE_CREDENTIAL, useTestOwner } from "./test-owner.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".yml": "text/plain" };
 
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
-
 test("トップ: 開いただけでは取りに行かず、押したら運勢・今日の得点・今週が出る", async () => {
   // index.html は nav.yml から作る生成物(gitignore)なので、ここで作る
   execFileSync(process.execPath, [path.join(ROOT, "scripts", "build-index.mjs")], { cwd: ROOT });
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const origin = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
   try {

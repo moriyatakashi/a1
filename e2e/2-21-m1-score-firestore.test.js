@@ -5,14 +5,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeFirebaseStub } from "./firebase-stub.js";
 import { chromium } from "playwright";
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { FAKE_GOOGLE_CREDENTIAL, useTestOwner } from "./test-owner.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 // ab-162: 公開の閲覧モードをやめたので、開いたらログインする(セッション交換はスタブ)
 async function openLoggedIn(page, url) {
@@ -20,23 +15,8 @@ async function openLoggedIn(page, url) {
   await page.evaluate((cred) => window.handleCredentialResponse({ credential: cred }), FAKE_GOOGLE_CREDENTIAL);
 }
 
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
-
 test("m1: 保存は Firestore の scores/{今日} へ直接書き、Azure の /api/scores には行かない(ab-24)", async () => {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await (await browser.newContext({ timezoneId: "Asia/Tokyo" })).newPage()
@@ -71,7 +51,7 @@ test("m1: 保存は Firestore の scores/{今日} へ直接書き、Azure の /a
 });
 
 test("m1: スライダーは普段 100 まで、「120まで」で広げる。100 超えの日を開くと広がっている(Takashi 2026-10-08)", async () => {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await (await browser.newContext({ timezoneId: "Asia/Tokyo" })).newPage()

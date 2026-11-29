@@ -3,30 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeFirebaseStub } from "./firebase-stub.js";
 import { chromium } from "playwright";
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { FAKE_GOOGLE_CREDENTIAL, useTestOwner } from "./test-owner.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
-
 const BB = {
   b1: { title: "前からあるメモ", body: "本文", kind: "メモ", done: false, by: "claude-pi", createdAt: "2026-11-07T01:00:00.000Z", noteMeta: [], seq: 3 },
   b3: { title: "redmine:", body: "", kind: "メモ", done: false, by: "takashi", createdAt: "2026-11-07T03:00:00.000Z", noteMeta: [{}, {}], seq: 5 },
@@ -39,7 +19,7 @@ const NOTES = {
 };
 
 async function openM12({ deny = false } = {}, act) {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();

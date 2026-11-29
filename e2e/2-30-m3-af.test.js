@@ -5,30 +5,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeFirebaseStub } from "./firebase-stub.js";
 import { chromium } from "playwright";
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { listenSafe } from "./listen-safe.js";
+import { serveStatic } from "./serve-static.js";
 import { FAKE_GOOGLE_CREDENTIAL, useTestOwner } from "./test-owner.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
-function serveStatic() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]);
-      if (p.endsWith("/")) p += "index.html";
-      fs.readFile(path.join(ROOT, p), (err, data) => {
-        if (err) { res.writeHead(404); res.end(); return; }
-        res.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" });
-        res.end(data);
-      });
-    });
-    listenSafe(server).then(resolve);
-  });
-}
-
 const AF = {
   a1: { title: "前からあるメモ", body: "本文", tags: ["気づき"], done: false, by: "takashi", createdAt: "2026-10-10T01:00:00.000Z", noteMeta: [], seq: 1 },
   a2: { title: "済んだメモ", body: "", tags: [], done: true, by: "takashi", createdAt: "2026-10-10T02:00:00.000Z", noteMeta: [], seq: 2 },
@@ -57,7 +37,7 @@ const AB = {
 const AC = { c1: { title: "決まったこと", done: false, by: "claude-mobile", createdAt: "2026-10-01T00:00:00.000Z", seq: 25 } };
 
 async function openM3({ denyAf = false } = {}, act) {
-  const server = await serveStatic();
+  const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage()
