@@ -1,5 +1,5 @@
 // 2026-11-23(b1 af-170 の順5): 板(m13)。一覧 → スレを読む → 書く・新しいスレを立てる。
-// マスタの口(aa-lane の ita-*)は偽物に差し替え、Firebase のログインはスタブ(ID トークンは test-id-token)
+// マスタの口(a1-lane の ita-*、11/29 に aa-lane から引っ越し)は偽物に差し替え、Firebase のログインはスタブ(ID トークンは test-id-token)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeFirebaseStub } from "./firebase-stub.js";
@@ -28,7 +28,7 @@ function serveStatic() {
   });
 }
 
-const LANE = "https://asia-northeast2-ab01-9f35a.cloudfunctions.net/aa-lane";
+const LANE = "https://asia-northeast2-ab01-9f35a.cloudfunctions.net/a1-lane";
 const DOC = {
   no: 2, title: "雑談", open: true,
   posts: [
