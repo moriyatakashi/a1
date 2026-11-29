@@ -148,15 +148,14 @@ export function parseSummary(body) {
   for (const l of lines.slice(1)) {
     const body2 = (l.match(/^答え\s*[:：]\s*(.*)$/) || [])[1];
     if (body2 !== undefined) {
-      for (const seg of body2.split(/\s+\/\s+/)) {
+      for (const seg of body2.split(/\s*\/\s*/)) {
         const r = seg.trim().match(/^(筑波|有田)\s+(.+)$/);
         if (r && !answers.some((x) => x.who === r[1])) answers.push({ who: r[1], text: r[2] });
       }
     }
     const pointBody = (l.match(/^点\s*[:：]\s*(.*)$/) || [])[1];
     if (pointBody !== undefined) {
-      // 区切りは空白つきの「 / 」だけ(「3/6」の / で割らない)
-      for (const seg of pointBody.split(/\s+\/\s+/)) {
+      for (const seg of pointBody.split(/\s*\/\s*/)) {
         const r = seg.trim().match(/^(すま|Takashi)\s+(.+)$/);
         if (!r) continue;
         const s = r[2].match(/＝\s*(\d+)\s*\/\s*6/);

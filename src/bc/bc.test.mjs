@@ -105,7 +105,7 @@ test("朝のまとめは答え(筑波・有田)と点(すま・Takashi の n/6)�
   assert.deepEqual(p.answers.map((x) => x.who), ["筑波", "有田"]);
   assert.equal(p.answers[0].text, "束は見つからず、次は日付で探す");
   assert.deepEqual(p.points, { すま: 3, Takashi: 1 });
-  assert.equal(parseSummary(S1120.replace("Takashi 返答1・変化0・突飛0＝1/6", "Takashi —")).points.Takashi, null);
+  assert.equal(parseSummary(S1120.replace(/Takashi 返答[^/]*/, "Takashi —")).points.Takashi, null);
   assert.equal(parseSummary("【朝のまとめ】11/20\n答え: 筑波 x"), null);
 });
 
