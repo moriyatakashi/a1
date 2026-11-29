@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { gates, kidColor, gateColor, parseMorning, parseJudge, morning, parseSummary, summaries } from "./bc.js";
+import { gates, kidColor, gateColor, parseMorning, parseJudge, morning } from "./bc.js";
 
 const bc = (seq, title = `関門${seq}`) => ({ seq, title });
 
@@ -95,30 +95,4 @@ test("並びは期日の色が強く、同じ色なら子の多い順、その�
       { seq: 6, related: ["bc-4"] }, { seq: 7, related: ["bc-4"], dueDate: "2026-11-09" }],
   }, "2026-11-08");
   assert.deepEqual(out.map((g) => [g.seq, g.color]), [[3, "red"], [4, "orange"], [2, "orange"], [1, ""], [5, "faint"]]);
-});
-
-const S1120 = "【朝のまとめ】2026-11-20\n課題: a チラ裏のミニロレキ → 有田 できた / b 倒れた朝礼の束 → 筑波 できない / c ah-167 の照合 → 有田 できた\n答え: 筑波 束は見つからず、次は日付で探す / 有田 照合は表で足りる\n点: すま 返答2・変化1・突飛0＝3/6 / Takashi 返答1・変化0・突飛0＝1/6";
-
-test("朝のまとめは答え(筑波・有田)と点(すま・Takashi の n/6)を読む。点なしは null", () => {
-  const p = parseSummary(S1120);
-  assert.equal(p.date, "2026-11-20");
-  assert.deepEqual(p.answers.map((x) => x.who), ["筑波", "有田"]);
-  assert.equal(p.answers[0].text, "束は見つからず、次は日付で探す");
-  assert.deepEqual(p.points, { すま: 3, Takashi: 1 });
-  assert.equal(parseSummary(S1120.replace(/Takashi 返答[^/]*/, "Takashi —")).points.Takashi, null);
-  assert.equal(parseSummary("【朝のまとめ】11/20\n答え: 筑波 x"), null);
-});
-
-test("朝のまとめの点は直近14日を古い順に並べる。最新のまとめは答えを持つ", () => {
-  const notes = [
-    { body: S1120, createdAt: "2026-11-20T00:00:00Z" },
-    { body: S1120.replace("2026-11-20", "2026-11-01"), createdAt: "2026-11-01T00:00:00Z" },
-    { body: S1120.replace("2026-11-20", "2026-10-01"), createdAt: "2026-10-01T00:00:00Z" },
-    { body: "【朝のまとめ】2026-11-21\n答え: 有田 のみ", createdAt: "2026-11-21T00:00:00Z" },
-  ];
-  const out = summaries(notes, "2026-11-21");
-  assert.deepEqual(out.days, [{ date: "2026-11-20", suma: 3, taka: 1 }]);
-  assert.equal(out.latest.date, "2026-11-21");
-  assert.equal(out.latest.answers[1].text, "");
-  assert.deepEqual(summaries([], "2026-11-21"), { latest: null, days: [] });
 });
