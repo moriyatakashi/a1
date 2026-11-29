@@ -4,6 +4,7 @@
 // steps の読みは Takashi 本人だけ(Rules)なので、Firebase のログインが要る(読めないときは common/firebase.js の帯)。
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
+import { esc } from "../common/utils.js";
 import { groupByWeek, dailyAverage, md, WEEKDAYS } from "./steps.js";
 
 const SHOW_WEEKS = 12;
@@ -62,7 +63,7 @@ async function onLoginSuccess() {
   try {
     rows = await fetchSteps();
   } catch (e) {
-    $("bars").innerHTML = `<p class="empty">歩数を読めませんでした(${e.code || e.message})。開き直してください。</p>`;
+    $("bars").innerHTML = `<p class="empty">歩数を読めませんでした(${esc(e.code || e.message)})。開き直してください。</p>`;
     return;
   }
   weeks = groupByWeek(rows, todayJst());

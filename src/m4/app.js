@@ -170,7 +170,7 @@ function renderTable(theadRow, tbody, counts, labelHeader, valueHeader) {
   theadRow.innerHTML = `<th>${labelHeader}</th><th>${valueHeader}</th>`;
   const labels = Array.from(counts.keys());
   tbody.innerHTML = labels.map((label) => {
-    return `<tr><td>${label}</td><td>${counts.get(label)}</td></tr>`;
+    return `<tr><td>${escapeHtml(label)}</td><td>${counts.get(label)}</td></tr>`;
   }).join("");
 }
 

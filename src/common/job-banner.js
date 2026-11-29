@@ -2,6 +2,7 @@
 // 毎日の処理が1つでも 失敗・来ていない なら「⚠ うまくいっていない処理: PDF、動画  詳しく ›」を出す。全部 ok なら何も出さない。
 // 「見た」を押すと、その失敗(処理と時刻の組)は出さない。新しく止まったもの・また失敗したものはまた出る。直れば自然に消える。
 // 「見た」の印はこの端末だけ(localStorage)。読めなくても困らない(毎回出るだけ)。
+import { esc } from "./utils.js";
 import { loadItems } from "../jobs/load.js";
 import { alerts, alertKey, hasUnseen } from "../jobs/jobs.js";
 
@@ -18,7 +19,7 @@ export async function showJobBanner(el, href) {
   }
   if (!list.length || !hasUnseen(list, readSeen())) return;
   const names = list.map((i) => i.name).join("、");
-  el.innerHTML = `<span class="job-alert-text">⚠ うまくいっていない処理: ${names}</span>
+  el.innerHTML = `<span class="job-alert-text">⚠ うまくいっていない処理: ${esc(names)}</span>
     <a href="${href}">詳しく ›</a><button type="button" aria-label="見た(この失敗はもう出さない)">見た</button>`;
   el.hidden = false;
   el.querySelector("button").addEventListener("click", () => {

@@ -3,7 +3,7 @@
 // config.jsを自分でimportする(ba-9追補)。HTML側の<script>読込に依存しないため、
 // 旧index.htmlがキャッシュされた端末でも壊れない(2026-07-16の表示不具合の恒久対策)。
 import "../common/config.js";
-import { todayStr } from "../common/utils.js";
+import { todayStr, esc } from "../common/utils.js";
 // ab-24(2026-09-29、方式B): 毎日スコアの正本は Firestore ab01-9f35a の scores/{日付}。
 // 読み書きとログインは common/score-store.js(a2/x4 と共用、2026-10-02 に切り出し)。
 import { fetchScore, fetchAllScores, saveScore, saveErrorText, SCORE_MIN, SCORE_MAX, SCORE_SOFT_MAX,
@@ -103,7 +103,7 @@ function drawChart(svg, rows) {
     crosshair.setAttribute("x1", xFor(i, n));
     crosshair.setAttribute("x2", xFor(i, n));
     crosshair.style.opacity = 1;
-    tooltip.innerHTML = `<div class="t-date">${r.date}</div><div class="t-score">${r.score} 点${typeof r.check === "number" ? ` / チェック ${r.check} 点` : ""}${r.note ? " — " + r.note : ""}</div>`;
+    tooltip.innerHTML = `<div class="t-date">${esc(r.date)}</div><div class="t-score">${esc(r.score)} 点${typeof r.check === "number" ? ` / チェック ${r.check} 点` : ""}${r.note ? " — " + esc(r.note) : ""}</div>`;
     tooltip.style.opacity = 1;
     const rect = svg.getBoundingClientRect();
     const scaleX = rect.width / VB_W;

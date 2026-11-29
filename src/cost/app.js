@@ -2,6 +2,7 @@
 // 礼文が週1回 aa-lane の cost-index-set で書く Firestore costIndex を読むだけ(書かない)。読みは Takashi 本人だけ(Rules)。
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
+import { esc } from "../common/utils.js";
 import { seriesByProvider, zeroStreak, points, md } from "./cost.js";
 
 const NAMES = { azure: "Azure" };
@@ -40,7 +41,7 @@ async function onLoginSuccess() {
     const snap = await guardRead(() => getDocs(collection(db, "costIndex")));
     rows = snap.docs.map((d) => d.data());
   } catch (e) {
-    $("providers").innerHTML = `<p class="empty">指数を読めませんでした(${e.code || e.message})。開き直してください。</p>`;
+    $("providers").innerHTML = `<p class="empty">指数を読めませんでした(${esc(e.code || e.message)})。開き直してください。</p>`;
     return;
   }
   const all = seriesByProvider(rows);
