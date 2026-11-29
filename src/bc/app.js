@@ -1,7 +1,8 @@
 // app.js — 7つの関門(bc、b1 ah-163)。トップの札から来る。読むだけ。
 // 親(bc)を押すと、子(related に bc-n を持つ ah・af・ae)の番号と題が出る。色の決め方は bc.js。
 import "../common/config.js";
-import { fetchAllAh, fetchOpenOf, isDenied } from "../m3/af-store.js";
+import { isDenied } from "../common/utils.js";
+import { fetchAllAh, fetchOpenOf } from "../m3/af-store.js";
 import { gates, morning, MORNING_BC } from "./bc.js?v=202611200800";
 
 const SDK = "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";

@@ -1,7 +1,7 @@
 // app.js — m12(メモ2)。Takashi が bb に書く面(2026-11-07)。m3 と別ページにして、af と書きちがえないようにした。
 // できるのは「書く・読む(開いているもの)・閉じる・note を足す」だけ。書くだけで、書いたものが実行されることはない。
 import "../common/config.js";
-import { clipBody, isDenied } from "../m3/af-store.js";
+import { clipBody, isDenied } from "../common/utils.js";
 import { addBbNote, createBb, doneBb, fetchBbNotes, fetchOpenBb } from "./bb-store.js?v=202611071700";
 
 function el(tag, attrs = {}, ...kids) {

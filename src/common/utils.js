@@ -45,3 +45,15 @@ export function parseTags(text) {
     .map((t) => t.trim().replace(/^#/, ""))
     .filter(Boolean);
 }
+
+// b1 ah-52: 一覧の本文は先頭3行か200字の短いほうまで。cut が true なら続きがある(台帳の中身は変えない)。m3・m12 で使う
+export const CLIP_LINES = 3, CLIP_CHARS = 200;
+export function clipBody(text) {
+  const s = String(text || "");
+  const short = s.split("\n").slice(0, CLIP_LINES).join("\n").slice(0, CLIP_CHARS);
+  return { short, cut: short.length < s.length };
+}
+
+// Firestore の読み書きが「本人でない/ログインしていない」で断られたか(m3・m12・bc の文言を分ける)。
+// firebase.js の isReadDenied とほぼ同じだが、あちらは status 403 も見る・文言の照合が狭い。ふるまいを変えないため分けたまま
+export const isDenied = (e) => !!e && (e.code === "permission-denied" || /PERMISSION_DENIED|insufficient permissions/i.test(e.message || ""));
