@@ -27,6 +27,7 @@
 import { fetchWishes, addWish, removeWish } from "./wish-store.js?v=202610041800";
 import { PER_POINT, loadBank, saveBank, writeQuizPoint, fetchQuizPoints } from "./quiz-point.js?v=202610031800";
 import { REGIONS, regionOf, CAPITALS, areaText, adjacency, centers, distKm, frontier, regionProgress, QUIZ_KINDS, makeQuiz, prefCode, cityVisits, castleVisits, CASTLE_KM, wishVisits, WISH_KM, stationVisits, STATION_KM, STATION_KINDS, officeVisits, OFFICE_KM, OFFICE_KINDS, domeVisits, DOME_KM, aeonVisits, AEON_KM, COUNT_SHOPS, shopCountVisits, prefAt, BRIDGES, bridgeCrossings, bridgeDays, BRIDGE_POINTS, BRIDGE_REACH_KM, BRIDGE_DETOUR } from "./geo.js?v=202610181700";
+import { esc } from "../common/utils.js";
 
 const RAD = Math.PI / 180;
 const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2));
@@ -404,7 +405,6 @@ $("btnZoomOut").addEventListener("click", () => zoomCenter(1 / 0.6));
 $("btnFit").addEventListener("click", () => { userView = null; $("btnFit").hidden = true; paint(); });
 
 const hasXY = (v) => Number.isFinite(v.lat) && Number.isFinite(v.lng);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // 県の市区町村の制覇(読み込めた県だけ)。
 function cityProgressText(n) {

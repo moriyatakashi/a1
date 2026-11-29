@@ -3,9 +3,9 @@
 // 選択肢は例題ごとに決まった順でまぜる(正解がいつも1番目にならないように。開くたびに変わると「さっきの2番」が言えないので固定)。
 import { run } from "./cobol.js?v=202610100000";
 import { LESSONS, joinOutput } from "./lessons.js?v=202610100000";
+import { esc } from "../common/utils.js";
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const DONE_KEY = "m7:done";
 
 const loadDone = () => { try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]")); } catch { return new Set(); } };

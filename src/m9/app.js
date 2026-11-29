@@ -4,10 +4,10 @@
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import { db, ensureReadLogin, guardRead } from "../common/firebase.js";
 import { mealSummary, daySummary, missingText, MEAL_BONUS, stepsText } from "./score.js";
+import { esc } from "../common/utils.js";
 
 const ORDER = ["主食", "たんぱく", "野菜", "果物", "乳", "その他"];
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const dots = (n) => "●".repeat(n);
 
 let FOODS = [];

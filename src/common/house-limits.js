@@ -2,9 +2,9 @@
 // houseLimits/{家}_{日付} = {house, date, usedPercent?, amount?, unit?, window?, resetsAt?}(礼文の cron が毎朝1件書く、読みは Takashi 本人だけ)。
 // 家ごとにいちばん新しい日の1件を、使った割合(%)の横棒で出す。割合の無い家(安藤家の量など)はまだ出さない。
 // 読めない・1件も無いときは出さない。休日の線(af-155)は、決まったら .hlim-track の中に縦線を足す。
+import { esc } from "./utils.js";
 const NAMES = { oi: "大井家", ando: "安藤家" };
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // 家ごとに date がいちばん新しく、usedPercent のあるもの。家の順は NAMES の順
 export function latestByHouse(docs) {

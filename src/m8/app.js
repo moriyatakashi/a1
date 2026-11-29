@@ -3,7 +3,7 @@
 // ③ボタンを押すと、押した時刻とその場所で visits に1件保存する。速さ優先で地図は描かない(地図・あとからの入力は m2)。
 // 保存・初訪問の判定・加点は m2 と同じ common/visit-store.js(Firestore、ab-53)。
 import "../common/config.js";
-import { todayStr } from "../common/utils.js";
+import { todayStr, esc } from "../common/utils.js";
 import { fetchVisits, saveVisit, newVisitGranularity } from "../common/visit-store.js";
 import { saveErrorText } from "../common/firebase.js";
 
@@ -18,10 +18,6 @@ const $ = (id) => document.getElementById(id);
 
 function hhmm(d) {
   return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function getPosition() {

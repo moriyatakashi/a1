@@ -4,9 +4,9 @@
 import { collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import { db, ensureFirebaseLogin, ensureReadLogin, guardRead, saveErrorText } from "../common/firebase.js";
 import { latestByTitle, lastPlace, clampNum, makeRead, md } from "./reads.js";
+import { esc } from "../common/utils.js";
 
 const $ = (id) => document.getElementById(id);
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let rows = [];
 let picked = null; // 編んでいる作品の title(新しい作品は "")

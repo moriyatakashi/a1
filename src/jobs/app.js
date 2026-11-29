@@ -2,9 +2,9 @@
 // 毎日の処理ごとに 最後に成功した時刻・最後に失敗した時刻・いまの状態 を1行で並べる。読むだけ。
 import { loadItems } from "./load.js";
 import { STATE_LABEL, jst } from "./jobs.js";
+import { esc } from "../common/utils.js";
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function row(i) {
   const note = i.state === "ng" || i.state === "unknown" ? i.note || i.error || "" : "";

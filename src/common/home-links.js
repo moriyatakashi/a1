@@ -2,6 +2,7 @@
 // 家の中だけで開くページ(山行記・Redmine など)を1押しで開く。アドレスは Firestore homeLinks/{id} に置き、
 // コードにも pub/ にも書かない(家のネットワークの情報は書かない、ac-25 の 9)。読む・足す・消すは Takashi 本人だけ(Rules)。
 // 中身は {name, url, createdAt, by}。直さない(直すときは消して足す)。
+import { esc } from "./utils.js";
 
 export const MAX_NAME = 30; // Rules の name の上限
 export const MAX_URL = 300; // Rules の url の上限
@@ -26,7 +27,6 @@ export function sortLinks(rows) {
     .sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
 }
 
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // box(section)に一覧と「直す」を出す。読めない(Rules がまだ・本人でない)ときは box を隠したまま
 export async function showHomeLinks(box) {
