@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script src="../common/config.js?v=202608161200"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>門(6桁)</title>
+<link rel="stylesheet" href="../common/base.css?v=202607141905">
+<style>
+  /* b1 ah-205(2026-11-30): Google Authenticator の「a1 門」の6桁を確かめるだけ。m13 の見た目に寄せた */
+  .mon-card {
+    border: 1px solid var(--line); border-top: 3px solid var(--accent);
+    border-radius: 8px; padding: 12px 14px; margin: 12px 0 16px; background: var(--paper); max-width: 420px;
+  }
+  .mon-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.65rem;
+    color: var(--ink-soft); display: block; margin: 4px 0 6px;
+  }
+  .mon-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .mon-input {
+    width: 9ch; font-size: 1.4rem; letter-spacing: 0.15em; padding: 6px 9px; border: 1px solid var(--line);
+    border-radius: 5px; background: var(--input-bg); color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; box-sizing: border-box;
+  }
+  .mon-btn {
+    font-size: 0.85rem; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 6px;
+    background: transparent; color: var(--accent); font-weight: 600; cursor: pointer;
+  }
+  .mon-btn:disabled { opacity: 0.5; cursor: default; }
+  .mon-result { font-size: 1rem; font-weight: 700; margin-top: 12px; min-height: 1.4em; white-space: pre-wrap; }
+  .mon-result.ok { color: #2f7d4f; }
+  .mon-result.ng { color: #c0392b; }
+  .mon-note { font-size: 0.75rem; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+  <p><a href="../../">← 戻る</a></p>
+  <h1>路歴 / 門(6桁)</h1>
+  <p id="lastUpdated" style="font-size:0.8rem;color:var(--ink-soft);">最終更新: —</p>
+
+<!-- LOGIN_GATE:START -->
+  <div id="login-gate">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <div id="g_id_onload"
+      data-callback="handleCredentialResponse"
+      data-auto_prompt="false">
+    </div>
+    <script>document.getElementById('g_id_onload').setAttribute('data-client_id', window.AA_GOOGLE_CLIENT_ID);</script>
+    <div class="g_id_signin"></div>
+    <p id="status">未ログイン(ログインすると6桁の欄が出ます)</p>
+  </div>
+<!-- LOGIN_GATE:END -->
+
+  <div id="content" style="display:none;">
+    <div class="mon-card">
+      <label class="mon-label" for="code">Google Authenticator の「a1 門」の6桁</label>
+      <div class="mon-row">
+        <input class="mon-input" id="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+          pattern="[0-9]{6}" maxlength="7" placeholder="000000">
+        <button class="mon-btn" type="button" id="btnCheck">確かめる</button>
+      </div>
+      <div class="mon-result" id="result" role="status" aria-live="polite"></div>
+    </div>
+    <p class="mon-note">合うかどうかを確かめるだけです(ほかの操作にはまだつながっていません)。6桁は30秒で変わり、同じ6桁は2回通りません。続けて5回違うと30分止まります(利尻の <code>run totp</code> と回数を共有)。</p>
+  </div>
+
+  <script>window.AA_AUTH_EVENT = "m14-login-success";</script>
+  <script src="../common/auth.js?v=202607201000"></script>
+  <script type="module" src="app.js?v=202611302130"></script>
+  <script type="module">
+    import { applyLastUpdated } from "../common/last-updated.js";
+    applyLastUpdated("src/m14", "lastUpdated", "最終更新");
+  </script>
+</body>
+</html>
