@@ -14,7 +14,7 @@ export function closestDeadline(threads, now = new Date()) {
   for (const ticket of threads) {
     if (ticket.done || ticket.state === "済" || !Number.isInteger(ticket.seq)) continue;
     for (const tag of String(ticket.title ?? "").normalize("NFKC").matchAll(/【([^】]+)】/gu)) {
-      const match = /^(?:締切\s*[:：]?\s*|[〜～]\s*)?(?:(\d{4})(?:年|[/-]))?(\d{1,2})(?:月|[/-])(\d{1,2})日?\s*(?:まで)?$/u.exec(tag[1].trim());
+      const match = /^(?:締切\s*[:：]?\s*|[~〜]\s*)?(?:(\d{4})(?:年|[/-]))?(\d{1,2})(?:月|[/-])(\d{1,2})日?\s*(?:まで)?$/u.exec(tag[1].trim());
       if (!match) continue;
       const dates = (match[1] ? [+match[1]] : [year - 1, year, year + 1])
         .map((y) => day(y, +match[2], +match[3])).filter(Number.isFinite)

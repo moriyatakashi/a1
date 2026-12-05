@@ -19,3 +19,8 @@ test("matches explicit years and breaks equal dates by ticket number", () => {
   assert.equal(closestDeadline(tickets, now).days, 1);
   assert.equal(closestDeadline([{ seq: 1, title: "本文だけ" }], now), null);
 });
+
+test("accepts a full-width tilde after normalization", () => {
+  const ticket = { seq: 7, title: "票【～１月３日】" };
+  assert.deepEqual(closestDeadline([ticket], now), { ...ticket, days: 2 });
+});
