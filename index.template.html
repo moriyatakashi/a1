@@ -136,6 +136,7 @@
   <!-- b1 ah-190(2026-11-17): 家の枠の横棒。houseLimits を読めないときは出さない -->
   <section id="houseLimits" class="house-limits" hidden></section>
   <section id="morningBoard" class="house-limits" hidden></section>
+  <section id="morningOutfit" class="house-limits" hidden></section>
   <p>日々の記録や気づきを、少しずつ積み重ねています。</p>
   <p><button type="button" id="todayBtn">今日の運勢と得点</button></p>
   <dialog id="todayDialog">
@@ -183,7 +184,10 @@
     const showMorningSafe = () => import("./src/common/morning-deadline.mjs")
       .then(({ showMorningDeadline }) => showMorningDeadline(document.getElementById("morningBoard")))
       .catch((e) => console.warn("朝の盤を出せなかった", e));
-    const onLogin = () => { checkJobs(); showWeatherLine(); showLinksSafe(); showLimitsSafe(); showMorningSafe(); };
+    const showOutfitSafe = () => import("./src/common/morning-outfit.mjs")
+      .then(({ showMorningOutfit }) => showMorningOutfit(document.getElementById("morningOutfit")))
+      .catch((e) => console.warn("服と傘を出せなかった", e));
+    const onLogin = () => { checkJobs(); showWeatherLine(); showLinksSafe(); showLimitsSafe(); showMorningSafe(); showOutfitSafe(); };
     if (window.__loginState && window.__loginState.loggedIn) onLogin();
     else window.addEventListener("top-login-success", onLogin, { once: true });
   </script>
