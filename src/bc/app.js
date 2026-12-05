@@ -1,7 +1,7 @@
 // app.js — 7つの関門(bc、b1 ah-163)。トップの札から来る。読むだけ。
 // 親(bc)を押すと、子(related に bc-n を持つ ah・af・ae)の番号と題が出る。色の決め方は bc.js。
 import "../common/config.js";
-import { isDenied } from "../common/utils.js";
+import { isDenied, jstDay } from "../common/utils.js";
 import { fetchAllAh, fetchOpenOf } from "../m3/af-store.js";
 import { gates, morning, MORNING_BC } from "./bc.js?v=202611200800";
 
@@ -24,7 +24,6 @@ function el(tag, attrs = {}, ...kids) {
   return n;
 }
 
-const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
 const COLOR_WORD = { red: "期日超えあり", orange: "期日が近い", faint: "子なし" };
 
 async function render() {
@@ -37,7 +36,7 @@ async function render() {
     return;
   }
   renderMorning(bcs.find((b) => Number(b.seq) === MORNING_BC));
-  const list = gates(bcs, { ah: ah.filter((t) => t.state !== "済"), af, ae }, today());
+  const list = gates(bcs, { ah: ah.filter((t) => t.state !== "済"), af, ae }, jstDay());
   box.textContent = "";
   if (!list.length) { box.append(el("p", { class: "empty" }, "関門はまだありません")); return; }
   list.forEach((g, i) => {
@@ -66,7 +65,7 @@ async function renderMorning(bc) {
   if (!bc) { box.textContent = ""; return; }
   let m;
   try {
-    m = morning(await fetchBcNotes(bc.id), today());
+    m = morning(await fetchBcNotes(bc.id), jstDay());
   } catch (e) {
     box.textContent = "朝の課題: 読めませんでした: " + (e.message || e);
     return;
