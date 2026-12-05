@@ -19,6 +19,35 @@ provider.setCustomParameters({prompt:"select_account"});
 
 const el = id => document.getElementById(id);
 const start = el("start"), factor = el("factor"), code = el("code"), status = el("status");
+const fixtureMode = new URLSearchParams(location.search).get("fixture") === "1";
+const fixture = el("fixture"), row = el("fixture-row");
+const endpoint = "https://asia-northeast2-sawa-roreki.cloudfunctions.net/sawa-owner-preview";
+function closeFixture() { row.textContent = ""; fixture.hidden = true; }
+el("close-fixture").addEventListener("click", closeFixture);
+window.addEventListener("pagehide", closeFixture);
+async function showFixture(user) {
+  try {
+    const token = await user.getIdToken();
+    const response = await fetch(endpoint, {
+      headers: {Authorization:"Bearer "+token},
+      cache:"no-store", credentials:"omit", redirect:"error"
+    });
+    if ([401,403].includes(response.status)) return "Google＋6桁は通りましたが、サーバーから閲覧を許可されませんでした。";
+    if (!response.ok) return "Google＋6桁は通りましたが、試験用の一覧はまだ利用できません。";
+    const {preview,tickets} = await response.json();
+    const ticket = tickets?.[0];
+    if (preview !== true || !Array.isArray(tickets) || tickets.length !== 1 ||
+        !ticket || ticket.status !== "架空" ||
+        [ticket.number,ticket.title].some(x => typeof x !== "string" || x.length > 150)) {
+      return "試験用として確認できないため、一覧は表示しません。";
+    }
+    row.textContent = [ticket.number,ticket.title,ticket.status].join(" ／ ");
+    fixture.hidden = false;
+    return "本人確認が通り、架空の票を1件取得しました。";
+  } catch {
+    return "Google＋6桁は通りましたが、試験用の一覧には接続できませんでした。";
+  }
+}
 let challenge = null;
 let running = false;
 function update(message) {
@@ -37,6 +66,7 @@ const loginErrors = {
 start.addEventListener("click", async () => {
   if (running || challenge) return;
   running = true;
+  closeFixture();
   update("Google のログイン画面を開いています。");
   let message;
   try {
@@ -70,10 +100,14 @@ factor.addEventListener("submit", async event => {
   update("6桁を確認しています。");
   let message;
   try {
-    await active.resolver.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(active.uid, digits));
+    const {user} = await active.resolver.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(active.uid, digits));
     challenge = null;
-    await signOut(auth);
-    message = "Google ログインと6桁を確認できました。この画面は試験用なので、票は表示しません。";
+    try {
+      message = fixtureMode ? await showFixture(user)
+        : "Google ログインと6桁を確認できました。この画面は試験用なので、票は表示しません。";
+    } finally {
+      await signOut(auth);
+    }
   } catch (error) {
     if (error?.code === "auth/invalid-verification-code") {
       message = "コードが一致しません。認証アプリの最新のコードで試してください。";
@@ -93,4 +127,4 @@ el("cancel").addEventListener("click", () => {
   update("取り消しました。");
   start.focus();
 });
-update("準備できました。");
+update(fixtureMode ? "Google と6桁でログインし、架空の票を取得する確認です。" : "準備できました。");

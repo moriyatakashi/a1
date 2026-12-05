@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; frame-src https://sawa-roreki.firebaseapp.com https://accounts.google.com; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://sawa-roreki.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; frame-src https://sawa-roreki.firebaseapp.com https://accounts.google.com; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://sawa-roreki.firebaseapp.com https://asia-northeast2-sawa-roreki.cloudfunctions.net; base-uri 'none'; form-action 'none'">
 <title>沢・Googleログイン確認</title>
 <style>
 :root {color-scheme:light dark;font:100%/1.65 system-ui,sans-serif}
@@ -25,6 +25,7 @@ input {display:block;margin:.5rem 0;width:10rem}
 <button type="submit">確認</button>
 <button id="cancel" type="button">取り消す</button>
 </form>
+<section id="fixture" hidden aria-live="polite"><h2>本人確認試験・架空の票</h2><p id="fixture-row"></p><button id="close-fixture" type="button">閉じる</button></section>
 <p id="status" role="status">ログイン機能を読み込んでいます。ボタンが有効にならない場合はSafariで開き直してください。</p>
 </main><script type="module" src="./auth.js"></script></body>
 </html>
