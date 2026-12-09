@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>a5｜こまができること</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;font:1rem/1.7 system-ui,sans-serif}main{max-width:42rem;margin:auto;padding:2rem 1.15rem 3rem}header p{margin:0;font-weight:650}h1{line-height:1.25;margin:.35rem 0 1.5rem;font-size:clamp(1.65rem,5vw,2.35rem)}h2{font-size:1.12rem;margin:0 0 .4rem}section{border:1px solid color-mix(in srgb,currentColor 26%,transparent);border-radius:.75rem;padding:1rem;margin:.8rem 0}section p{margin:.35rem 0}ul{padding-left:1.35rem;margin:.3rem 0}li+li{margin-top:.35rem}footer{font-size:.85rem;margin-top:1.5rem}
+</style>
+</head>
+<body><main>
+<header><p>a5</p><h1>こまができること｜gcloud</h1></header>
+<section><h2>こまのクラウドだけで確認済み</h2>
+<ul><li>作業領域に <code>gcloud</code> を入れて起動できた。再接続後にも同じ実行ファイルを確認した。</li>
+<li>今回使った <code>gcloud</code> の設定では、登録済み・選択中のGoogleアカウントはどちらも0件。PCのログインは引き継がない。</li>
+<li>コマンドで Cloud Functions v2 の公開仕様を取得できた（200）。これは <code>gcloud</code> でプロジェクトにログインした結果ではない。</li></ul></section>
+<section><h2>条件がそろえばできること</h2>
+<p>対象を読めるGoogle Cloudアカウントが、その環境で使えるなら、<code>gcloud</code> でクラウド上の設定を読み取る作業ができる。Windowsを使う場合も、PCの起動、こまからの接続、<code>gcloud</code> のログイン、読む権限は別々に確認する。</p>
+<p>別経路のGitHub Actionsでは、短期認証でプロジェクト情報を取得できた。ただし、関数の配置情報の取得は403で止まった。</p></section>
+<section><h2>まだ確認できていないこと</h2>
+<p>沢の関数が今も配置されているか。こまのクラウドから関数の管理APIに認証なしで問い合わせると401。管理画面トップは別に403で、ログイン画面には到達しなかった。どちらも関数がないという意味ではない。</p>
+<p>調べるだけのときに、権限変更・デプロイ・関数の実行はしない。</p></section>
+<footer>2026年12月9日整理。Windowsでの操作確認はこのページの作成時には行っていない。</footer>
+</main></body>
+</html>
