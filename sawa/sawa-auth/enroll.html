@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; frame-src https://sawa-roreki.firebaseapp.com https://accounts.google.com; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://sawa-roreki.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<title>沢・6桁の初回登録</title>
+<style>:root{color-scheme:light dark;font:100%/1.65 system-ui,sans-serif}main{max-width:34rem;padding:1rem;margin:auto}button,input{font:inherit;min-height:44px;box-sizing:border-box}button{padding:.35rem .8rem;margin:.3rem 0}input{display:block;width:100%;margin:.4rem 0}h2{font-size:1.1rem}</style>
+</head><body><main>
+<a href="./">ログイン確認へ戻る</a>
+<h1>沢・6桁の初回登録</h1>
+<p>沢の Google アカウントに認証アプリを登録します。このページは票には接続しません。</p>
+<button id="login" disabled>Google でログイン</button>
+<section id="account" hidden>
+<h2 id="email"></h2>
+<button id="prepare">このアカウントの登録キーを表示</button>
+<form id="enroll" hidden>
+<p>Google Authenticator の「＋」→「セットアップ キーを入力」。名前は「沢 a2」、種類は「時間ベース」を選びます。</p>
+<label for="key">登録キー（チャットやスクリーンショットに載せないでください）</label>
+<input id="key" readonly type="text" spellcheck="false" autocomplete="off">
+<button id="copy" type="button">登録キーをコピー</button>
+<label for="code">認証アプリに表示された6桁</label>
+<input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}">
+<button type="submit">6桁を登録</button>
+</form>
+<button id="cancel">取り消す</button>
+</section>
+<p id="status" role="status">読み込み中です。</p>
+</main><script type="module" src="./enroll.js"></script></body></html>
