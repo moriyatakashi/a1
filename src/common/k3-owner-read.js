@@ -32,6 +32,7 @@ export function makeK3OwnerRequest({auth, endpoint, read, revision=()=>0, now=()
   };
 }
 
+export const K3_OWNER_PANELS_ENABLED = false;
 export const k3OwnerSignInPath = "/a2/tasks/k3/";
 const endpoint = "https://sawa-owner-se-qr4p4ojpcq-dt.a.run.app";
 const config = {
@@ -62,8 +63,24 @@ export function connectK3OwnerReads() {
     sdk.onAuthStateChanged(auth, () => { epoch++; });
     await auth.authStateReady();
     const request=makeK3OwnerRequest({auth,endpoint,read:(url,options)=>fetch(url,options),revision:()=>epoch});
-    return {reads:makeK3Reads({source:"owner",owner:request}),
-      observe: onChange => sdk.onAuthStateChanged(auth, user => onChange(!!user))};
+    return {reads:makeK3Reads({source:"owner",owner:request}), observe(onChange) {
+      let last=0, disposed=false;
+      const unsubscribe=sdk.onAuthStateChanged(auth, async user=>{
+        const seq=++last;
+        onChange({ready:false});
+        if(!user)return;
+        try{
+          const {claims:c}=await user.getIdTokenResult();
+          if(disposed || last!==seq || auth.currentUser!==user)return;
+          if(c?.aud==="sawa-roreki" && c.email_verified===true &&
+             c.firebase?.sign_in_provider==="google.com" && c.firebase?.sign_in_second_factor==="totp" &&
+             Number.isSafeInteger(c.auth_time) && c.auth_time>0 && c.auth_time<=Math.floor(Date.now()/1000)+5){
+            onChange({ready:true,expiresAt:(c.auth_time+86400)*1000});
+          }
+        }catch{ /* Remain cleared. */ }
+      });
+      return ()=>{disposed=true;last++;unsubscribe();};
+    }};
   })().catch(error => { connecting=undefined; throw error; });
   return connecting;
 }
