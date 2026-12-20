@@ -5,6 +5,7 @@
 // Firebase は使うときだけ読み込む(wish-store.js と同じ)。
 
 import { jstDay } from "../common/utils.js";
+import { k3ViewReads } from "../common/k3-view.js";
 
 const SDK = "../common/sdk/firestore.js";
 const load = () => Promise.all([import(SDK), import("../common/firebase.js")]);
@@ -31,10 +32,7 @@ export async function fetchRecentAg(n = 20) {
 
 // ae(目標、2026-10-22 b1 af-25)。m3 からは読むだけ(書くのは家人)。済んでいないものを、期限の近い順(期限なしは後ろ)に
 export async function fetchOpenAe() {
-  const [{ collection, getDocs }, { db, ensureReadLogin, guardRead }] = await load();
-  await ensureReadLogin();
-  const snap = await guardRead(() => getDocs(collection(db, "aeThreads")));
-  return sortGoals(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => !t.done));
+  return sortGoals((await k3ViewReads.list("ae")).filter((t) => !t.done));
 }
 export const sortGoals = (ts) => [...ts].sort((a, b) =>
   (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (Number(a.seq) || 0) - (Number(b.seq) || 0));
@@ -161,6 +159,7 @@ export function takashiView(ah, open = {}, now = Date.now(), n = TAKASHI_MIN) {
 
 // ab・ac の済んでいないもの(Takashi の番を足すときだけ読む)。af は fetchOpenAf
 export async function fetchOpenOf(col) {
+  if (col === "aeThreads" || col === "bcThreads") return k3ViewReads.list(col.slice(0, 2), true);
   const [{ collection, getDocs, query, where }, { db, ensureReadLogin, guardRead }] = await load();
   await ensureReadLogin();
   const snap = await guardRead(() => getDocs(query(collection(db, col), where("done", "==", false))));

@@ -4,6 +4,8 @@
 // 2026-10-10(ab-166 ②): Rules 第1段が出て m3 から af に書けるのを確かめたので、ba(Azure)への逃げ道は外した。
 import "../common/config.js";
 import { CLASSIFICATIONS, parseTags } from "../common/utils.js";
+import { K3_OWNER_PANELS_ENABLED, connectK3OwnerReads, k3OwnerSignInPath } from "../common/k3-owner-read.js";
+import { mountK3OwnerPanel } from "../common/k3-owner-panel.js";
 import { addAfNote, AH_GROUPS, ahCounts, ahHeld, ahOrder, cleanAfTags, clipBody, createAf, doneAf, fetchAllAh, fetchOpenAe, fetchOpenAf, fetchOpenAh, fetchOpenOf, fetchRecentAg, fetchTicketJob, goalTree, isDenied, rebunView, STALE_MIN, TAKASHI_MIN, takashiView } from "./af-store.js?v=202610230130";
 // b1 ah-53: af-store.js にも版を付ける。app.js だけ新しく af-store.js が古いキャッシュだと、足した export(clipBody)が無くて m3 全体が止まる
 // af-store.js の export を足したり変えたりしたら、この ?v= と index.html の app.js?v= を一緒に上げる
@@ -114,27 +116,30 @@ async function renderAg() {
 }
 
 // 2026-10-22(b1 af-25): ae(目標)は家人が書き、Takashi はここで読むだけ。期限の近い順
-async function renderAe() {
+async function renderAe(reads=null, commit=fn=>fn()) {
   const box = document.getElementById("aeList");
   if (!box) return;
   box.textContent = "読み込み中…";
   let items;
   try {
-    items = await fetchOpenAe();
+    items = await (reads ? reads.list("ae") : fetchOpenAe());
   } catch (e) {
+    if (reads) throw e;
     box.textContent = isDenied(e) ? "まだ読めません(この端末で未ログイン)" : "読めませんでした: " + (e.message || e);
     return;
   }
-  box.textContent = "";
-  if (!items.length) { box.append(el("p", { class: "af-empty" }, "まだありません(目標は家人に言うと ae に立ちます)")); return; }
-  for (const t of goalTree(items)) { // ah-73: 親の下に子を字下げして出す
-    const meta = [`ae-${t.seq}`, t.dueDate ? `期限 ${t.dueDate}` : "期限なし", t.depth ? `親 ${t.parent}` : ""].filter(Boolean).join(" · ");
-    const row = el("div", { class: "af-item", style: `margin-left: ${t.depth * 1.5}em` },
-      el("div", { class: "af-meta" }, meta),
-      el("div", { class: "af-title" }, t.title || "(タイトルなし)"));
-    if (t.body) row.append(bodyEl(t.body));
-    box.append(row);
-  }
+  commit(() => {
+    box.textContent = "";
+    if (!items.length) { box.append(el("p", { class: "af-empty" }, "まだありません(目標は家人に言うと ae に立ちます)")); return; }
+    for (const t of goalTree(items)) { // ah-73: 親の下に子を字下げして出す
+      const meta = [`ae-${t.seq}`, t.dueDate ? `期限 ${t.dueDate}` : "期限なし", t.depth ? `親 ${t.parent}` : ""].filter(Boolean).join(" · ");
+      const row = el("div", { class: "af-item", style: `margin-left: ${t.depth * 1.5}em` },
+        el("div", { class: "af-meta" }, meta),
+        el("div", { class: "af-title" }, t.title || "(タイトルなし)"));
+      if (t.body) row.append(bodyEl(t.body));
+      box.append(row);
+    }
+  });
 }
 
 // 2026-10-18(b1 ab-193): ah(作業票)は家人が握って動かし、Takashi はここで読むだけ。次が Takashi の票が先頭
@@ -277,9 +282,25 @@ function initNewEntryForm() {
     }
   });
   renderList();
-  renderAe();
+  if (!K3_OWNER_PANELS_ENABLED) renderAe();
   renderAg();
   renderAh();
 }
 
+function showK3PanelStatus(box, state) {
+  if (!box) return;
+  box.replaceChildren();
+  if (state === "hidden" || state === "detached") return;
+  if (state === "login") {
+    const a=document.createElement("a");
+    a.href=k3OwnerSignInPath;
+    a.textContent="a2で本人ログイン";
+    box.append(a);
+  } else box.textContent=state==="reading" ? "読み込み中…" : "読み取れませんでした";
+}
+
 window.aaWhenLoggedIn(initNewEntryForm);
+if (K3_OWNER_PANELS_ENABLED) {
+  mountK3OwnerPanel({connect:connectK3OwnerReads, render:renderAe, events:window,
+    clear:state=>showK3PanelStatus(document.getElementById("aeList"),state)});
+}
