@@ -5,15 +5,10 @@ import { isDenied, jstDay } from "../common/utils.js";
 import { fetchAllAh, fetchOpenOf } from "../m3/af-store.js";
 import { gates, morning, MORNING_BC } from "./bc.js?v=202611200800";
 
-const SDK = "../common/sdk/firestore.js";
+import { k3ViewReads } from "../common/k3-view.js";
 
-// bc の note を読む(朝の課題、ah-202。形は m12 の fetchBbNotes と同じ)
-async function fetchBcNotes(id) {
-  const [{ collection, getDocs }, { db, ensureReadLogin, guardRead }] = await Promise.all([import(SDK), import("../common/firebase.js")]);
-  await ensureReadLogin();
-  const snap = await guardRead(() => getDocs(collection(db, "bcThreads", id, "notes")));
-  return snap.docs.map((d) => d.data());
-}
+// 朝の課題(bc-4)のメモだけを、一覧と同じ読み取り先から取る。
+const fetchBcNotes = (id) => k3ViewReads.notes("bc", id);
 
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
