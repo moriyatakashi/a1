@@ -11,6 +11,21 @@ export const NOINDEX_PAGES = [
   "src/m14/index.html", // b1 ah-205: 門の6桁(トップの一覧にも載せない)
   "src/cost/index.html", // ab-171: 課金の指数(トップの一覧にも載せない)
   "src/jobs/index.html", // 2026-10-17: 処理の様子(トップの一覧にも載せない)
+  // 2026-12-26: 見つけてほしいのはトップ・pub/・ikoma/ だけ。残りは検索に出さない
+  "src/m1/index.html",
+  "src/m2/index.html",
+  "src/m3/index.html",
+  "src/m4/index.html",
+  "src/m5/index.html",
+  "src/m6/index.html",
+  "src/m7/index.html",
+  "src/m12/index.html",
+  "a2/index.html",
+  "a5/index.html",
+  "sawa/index.html",
+  "sawa/sawa-auth/index.html",
+  "sawa/sawa-preview/index.html",
+  "sawa/sawa-auth/enroll.html",
 ];
 
 for (const page of NOINDEX_PAGES) {
