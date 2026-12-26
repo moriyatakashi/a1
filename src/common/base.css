@@ -16,6 +16,7 @@
   --line: #444444;
   --accent: #0066cc;
   --input-bg: #111111;
+  --link: #7fa8bd;
 }
 
 @media (prefers-color-scheme: light) {
@@ -26,6 +27,7 @@
     --line: #d8d5c4;
     --accent: #0a6c96;
     --input-bg: #ffffff;
+    --link: #0a6c96;
   }
 }
 
@@ -33,6 +35,10 @@ body {
   font-family: sans-serif; max-width: 640px; margin: 0 auto; padding: 16px;
   background: var(--paper); color: var(--ink);
 }
+
+/* 2026-12-23: リンク色を決めていないと端末まかせの青(#0000EE)になり、暗い設定で読めない。
+   暗いときは ledger.css(m4)と同じ色。クラスで色を決めているリンクはそちらが勝つ。 */
+a { color: var(--link); }
 
 .section { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
 .section-title { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 10px; }
