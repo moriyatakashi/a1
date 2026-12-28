@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <title>現在地マップ</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="../common/base.css?v=1">
@@ -20,7 +21,7 @@
 <body>
   <p><a href="../../">← 戻る</a></p>
   <h1>路歴 / 現在地マップ</h1>
-  <p style="font-size:0.8rem;color:var(--ink-soft);">実座標のgeojsonをメルカトル投影で描画し、GPSで取得した現在地の都道府県をRay castingで判定・ハイライトする(a2から移設)。外部API・CDNは使わず完全ローカル。2本指(PCはCtrl+ホイール)か＋−で拡大、ドラッグで移動できる。沖縄県は別枠(inset)で描画。</p>
+  <p style="font-size:0.8rem;color:var(--ink-soft);">今いる県が光ります。2本指(PCはCtrl+ホイール)か＋−で拡大、ドラッグで移動できます。沖縄県は別枠です。</p>
   <div id="map-root"><svg id="map" viewBox="0 0 760 760"></svg></div>
   <script type="module">
     import { panZoom } from "../common/svg-pan-zoom.js";
@@ -94,6 +95,7 @@
   <details style="font-size:0.8rem;color:var(--ink-soft);margin-top:24px;">
     <summary>家人向け</summary>
     <p>番号: m5</p>
+    <p>実座標のgeojsonをメルカトル投影で描画し、GPSで取得した現在地の都道府県をRay castingで判定・ハイライトする(a2から移設)。外部API・CDNは使わず完全ローカル。2本指(PCはCtrl+ホイール)か＋−で拡大、ドラッグで移動できる。沖縄県は別枠(inset)で描画。</p>
   </details>
 </body>
 </html>
