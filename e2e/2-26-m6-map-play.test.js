@@ -22,6 +22,8 @@ const VISITS = {
   c: v("大津市", "2026-09-22", "滋賀県", 35.00, 135.86),
 };
 const SCORES = { "2026-09-20": { score: 80 }, "2026-09-21": { score: 90 }, "2026-09-22": { score: 70 } };
+// ログイン済みの通常閲覧は既存の最新まとめ文書を使う。欠損時の再作成は別の既存仕様。
+const VISIT_DIGESTS = { visits: { items: Object.entries(VISITS).map(([id, row]) => ({ id, ...row })), count: Object.keys(VISITS).length, at: "2026-09-22T01:00:00Z" } };
 
 test("m6: 訪問と点数を読んで、制覇数・県の集計・スタンプ・クイズが出る", async () => {
   const server = await serveStatic(MIME);
@@ -33,7 +35,7 @@ test("m6: 訪問と点数を読んで、制覇数・県の集計・スタンプ�
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // これまでの地図クイズの加点が1点(初訪問の加点は数えない)
-    await routeFirebaseStub(page, SCORES, { visits: VISITS, pointEvents: {
+    await routeFirebaseStub(page, SCORES, { visits: VISITS, digests: VISIT_DIGESTS, pointEvents: {
       p1: { axis: "地図クイズ", points: 1, catalogId: "map_quiz", period: "week", by: "takashi" },
       p2: { axis: "初訪問", points: 10, catalogId: "visit_new", period: "week", by: "takashi" },
     } });
@@ -255,7 +257,7 @@ test("m6: 願望マップ(行きたい場所を置く・名城から入れる・
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("dialog", (d) => d.accept());
-    await routeFirebaseStub(page, SCORES, { visits: VISITS, wishes: {
+    await routeFirebaseStub(page, SCORES, { visits: VISITS, digests: VISIT_DIGESTS, wishes: {
       w1: { label: "梅田", lat: 34.701, lng: 135.501, pref: "大阪府", createdAt: "2026-10-01T00:00:00Z", by: "takashi" },
       w2: { label: "函館山", lat: 41.7594, lng: 140.7044, pref: "北海道", createdAt: "2026-10-02T00:00:00Z", by: "takashi" },
     } });
