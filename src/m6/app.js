@@ -1129,13 +1129,21 @@ function stats() {
 }
 
 async function loadData() {
+  let privateReadReady = false;
   try {
-    const [{ fetchVisits }, { fetchAllScores }] = await Promise.all([
-      import("../common/visit-store.js"), import("../common/score-store.js"),
-    ]);
-    const [vs, ss] = await Promise.all([fetchVisits(), fetchAllScores().catch(() => [])]);
-    visits = vs.map((v) => ({ ...v, lat: v.lat == null ? NaN : Number(v.lat), lng: v.lng == null ? NaN : Number(v.lng) }));
-    agg = aggregate(visits, ss);
+    const { ensureReadLogin, showReadLoginBanner } = await import("../common/firebase.js");
+    privateReadReady = Boolean(await ensureReadLogin());
+    if (!privateReadReady) {
+      showReadLoginBanner();
+      $("err").textContent = "ログイン後に訪問・点数を読み込みます。地図とクイズは使えます。";
+    } else {
+      const [{ fetchVisits }, { fetchAllScores }] = await Promise.all([
+        import("../common/visit-store.js"), import("../common/score-store.js"),
+      ]);
+      const [vs, ss] = await Promise.all([fetchVisits(), fetchAllScores().catch(() => [])]);
+      visits = vs.map((v) => ({ ...v, lat: v.lat == null ? NaN : Number(v.lat), lng: v.lng == null ? NaN : Number(v.lng) }));
+      agg = aggregate(visits, ss);
+    }
   } catch (e) {
     $("err").textContent = "訪問・点数の読み込みに失敗した(地図とクイズだけ動く): " + (e && e.message ? e.message : e);
   }
@@ -1155,10 +1163,12 @@ async function loadData() {
   aeonState = aeonVisits(visits, shops.aeon);
   for (const { key, km } of COUNT_SHOPS) countAgg[key] = shopCountVisits(visits, shops[key] || [], km);
   drawShops();
-  try {
-    wishes = await fetchWishes();
-  } catch (e) {
-    $("wishStatus").textContent = "行きたい場所の読み込みに失敗した: " + (e && e.message ? e.message : e);
+  if (privateReadReady) {
+    try {
+      wishes = await fetchWishes();
+    } catch (e) {
+      $("wishStatus").textContent = "行きたい場所の読み込みに失敗した: " + (e && e.message ? e.message : e);
+    }
   }
   recomputeWishes();
   drawWishes();
