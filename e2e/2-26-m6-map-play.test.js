@@ -28,6 +28,8 @@ test("m6: 訪問と点数を読んで、制覇数・県の集計・スタンプ�
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    // 私有データを使う既存試験は、先に本人ログイン済みの架空状態にする。
+    await page.addInitScript(() => { window.__fsSignedIn = true; });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // これまでの地図クイズの加点が1点(初訪問の加点は数えない)
@@ -248,6 +250,8 @@ test("m6: 願望マップ(行きたい場所を置く・名城から入れる・
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    // 私有データを使う既存試験は、先に本人ログイン済みの架空状態にする。
+    await page.addInitScript(() => { window.__fsSignedIn = true; });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("dialog", (d) => d.accept());
@@ -302,6 +306,42 @@ test("m6: 願望マップ(行きたい場所を置く・名城から入れる・
     assert.deepEqual(await page.evaluate(() => window.__fsDeletes), [{ col: "wishes", id: "w2" }]);
     assert.equal(await page.textContent("#info"), "「函館山」を外した。");
 
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+// W-47: 実データは使わず、未ログインでは私有読取を一度も呼ばないことを確かめる。
+test("m6: 未ログイン時は私有データを読まず、地図とクイズは使える", async () => {
+  const server = await serveStatic(MIME);
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await routeFirebaseStub(page, SCORES, { visits: VISITS, wishes: {
+      w1: { label: "架空の行きたい場所", lat: 34.701, lng: 135.501, pref: "大阪府", by: "takashi" },
+    } });
+    await page.goto(`http://localhost:${server.address().port}/src/m6/`);
+    await page.waitForFunction(() => document.getElementById("statDays").textContent === "0"
+      && document.getElementById("quizPrompt").textContent.length > 0
+      && !!document.querySelector("#prefs path"));
+    assert.match(await page.textContent("#err"), /ログイン後/);
+    assert.equal(await page.locator("#aa-read-login").count(), 1);
+    const observed = await page.evaluate(() => ({
+      reads: window.__fsReads || [], counts: window.__fsCounts || [],
+      writes: window.__fsWrites || [], otherWrites: window.__fsOtherWrites || [],
+      signedIn: Boolean(window.__fsSignedIn),
+    }));
+    assert.equal(observed.signedIn, false);
+    for (const name of ["visits", "scores", "wishes"]) {
+      assert.ok(!observed.reads.includes(name), name + " read before login");
+      assert.ok(!observed.counts.includes(name), name + " count before login");
+    }
+    assert.deepEqual(observed.writes, []);
+    assert.deepEqual(observed.otherWrites, []);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
