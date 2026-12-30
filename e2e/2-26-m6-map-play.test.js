@@ -22,16 +22,20 @@ const VISITS = {
   c: v("大津市", "2026-09-22", "滋賀県", 35.00, 135.86),
 };
 const SCORES = { "2026-09-20": { score: 80 }, "2026-09-21": { score: 90 }, "2026-09-22": { score: 70 } };
+// ログイン済みの通常閲覧は既存の最新まとめ文書を使う。欠損時の再作成は別の既存仕様。
+const VISIT_DIGESTS = { visits: { items: Object.entries(VISITS).map(([id, row]) => ({ id, ...row })), count: Object.keys(VISITS).length, at: "2026-09-22T01:00:00Z" } };
 
 test("m6: 訪問と点数を読んで、制覇数・県の集計・スタンプ・クイズが出る", async () => {
   const server = await serveStatic(MIME);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    // 私有データを使う既存試験は、先に本人ログイン済みの架空状態にする。
+    await page.addInitScript(() => { window.__fsSignedIn = true; });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // これまでの地図クイズの加点が1点(初訪問の加点は数えない)
-    await routeFirebaseStub(page, SCORES, { visits: VISITS, pointEvents: {
+    await routeFirebaseStub(page, SCORES, { visits: VISITS, digests: VISIT_DIGESTS, pointEvents: {
       p1: { axis: "地図クイズ", points: 1, catalogId: "map_quiz", period: "week", by: "takashi" },
       p2: { axis: "初訪問", points: 10, catalogId: "visit_new", period: "week", by: "takashi" },
     } });
@@ -248,10 +252,12 @@ test("m6: 願望マップ(行きたい場所を置く・名城から入れる・
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    // 私有データを使う既存試験は、先に本人ログイン済みの架空状態にする。
+    await page.addInitScript(() => { window.__fsSignedIn = true; });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("dialog", (d) => d.accept());
-    await routeFirebaseStub(page, SCORES, { visits: VISITS, wishes: {
+    await routeFirebaseStub(page, SCORES, { visits: VISITS, digests: VISIT_DIGESTS, wishes: {
       w1: { label: "梅田", lat: 34.701, lng: 135.501, pref: "大阪府", createdAt: "2026-10-01T00:00:00Z", by: "takashi" },
       w2: { label: "函館山", lat: 41.7594, lng: 140.7044, pref: "北海道", createdAt: "2026-10-02T00:00:00Z", by: "takashi" },
     } });
@@ -302,6 +308,42 @@ test("m6: 願望マップ(行きたい場所を置く・名城から入れる・
     assert.deepEqual(await page.evaluate(() => window.__fsDeletes), [{ col: "wishes", id: "w2" }]);
     assert.equal(await page.textContent("#info"), "「函館山」を外した。");
 
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+// W-47: 実データは使わず、未ログインでは私有読取を一度も呼ばないことを確かめる。
+test("m6: 未ログイン時は私有データを読まず、地図とクイズは使える", async () => {
+  const server = await serveStatic(MIME);
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await routeFirebaseStub(page, SCORES, { visits: VISITS, wishes: {
+      w1: { label: "架空の行きたい場所", lat: 34.701, lng: 135.501, pref: "大阪府", by: "takashi" },
+    } });
+    await page.goto(`http://localhost:${server.address().port}/src/m6/`);
+    await page.waitForFunction(() => document.getElementById("statDays").textContent === "0"
+      && document.getElementById("quizPrompt").textContent.length > 0
+      && !!document.querySelector("#prefs path"));
+    assert.match(await page.textContent("#err"), /ログイン後/);
+    assert.equal(await page.locator("#aa-read-login").count(), 1);
+    const observed = await page.evaluate(() => ({
+      reads: window.__fsReads || [], counts: window.__fsCounts || [],
+      writes: window.__fsWrites || [], otherWrites: window.__fsOtherWrites || [],
+      signedIn: Boolean(window.__fsSignedIn),
+    }));
+    assert.equal(observed.signedIn, false);
+    for (const name of ["visits", "scores", "wishes"]) {
+      assert.ok(!observed.reads.includes(name), name + " read before login");
+      assert.ok(!observed.counts.includes(name), name + " count before login");
+    }
+    assert.deepEqual(observed.writes, []);
+    assert.deepEqual(observed.otherWrites, []);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
