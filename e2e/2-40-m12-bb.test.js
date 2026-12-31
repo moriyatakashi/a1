@@ -135,3 +135,24 @@ test("m12: 書けないときは失敗を出す", async () => {
   assert.doesNotMatch(result, /追加しました/);
   assert.ok(dialogs.some((d) => /bb に書けませんでした/.test(d)), dialogs.join("|"));
 });
+
+test("m12: スマホのメモ入力欄と追加ボタンは押しやすく、ラベルから入力できる", async () => {
+  const { sizes, writes, errors } = await openM12({}, async (page) => {
+    const sizes = [];
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.getByText("タイトル（必須）", { exact: true }).click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), "newTitle");
+      await page.getByText("本文（任意）", { exact: true }).click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), "newBody");
+      sizes.push(await page.evaluate(() => ["newTitle", "newBody", "btnAdd"].map(id => {
+        const el = document.getElementById(id);
+        return { font: parseFloat(getComputedStyle(el).fontSize), height: el.getBoundingClientRect().height };
+      })));
+    }
+    return { sizes };
+  });
+  assert.ok(sizes.every(row => row.every(el => el.font >= 16 && el.height >= 44)));
+  assert.deepEqual(writes, []);
+  assert.deepEqual(errors, []);
+});
