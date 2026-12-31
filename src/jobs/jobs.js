@@ -12,7 +12,7 @@ export const CHECKS = [
   // PDF・PDFのページ数・動画は外した(cron は 10/29 に止めた、ah-108。2026-11-07 Takashi)
   // 票の補い・テーマのまとめ・生駒の枠1 は外した(cron も止めた、ah-172。2026-11-09 Takashi)
   // サインイン切れの見張り(b1 infra/pi/login_watch.sh、af-30)。切れていたら ng、見張りが動かなければ late
-  { id: "login-rebunrc", name: "礼文のサインイン", when: "礼文 毎日 3:05", everyHours: 24, source: "job" },
+  { id: "login-rebunrc", name: "礼文のサインイン", when: "礼文 毎日 6:45", everyHours: 24, source: "job" },
   { id: "login-pi2rc", name: "天売のサインイン", when: "天売 毎日 3:05", everyHours: 24, source: "job" },
   { id: "backup", name: "バックアップ", when: "GitHub 毎日 4:00", everyHours: 24, source: "gh", workflow: "balog-backup.yml" },
   { id: "backup-teuri", name: "天売の控え", when: "天売 毎日 3:40、礼文が 6:00 に確かめる", everyHours: 24, source: "job", ngLabel: "届いていない" }, // ah-145
@@ -26,12 +26,27 @@ export const CHECKS = [
 export function judge(check, rec, now) {
   if (!rec || rec.error) return { state: "unknown", note: rec?.error || "" };
   const { okAt, ngAt } = rec;
-  if (!okAt && !ngAt) return { state: "none" };
-  const okTime = okAt ? Date.parse(okAt) : null;
-  const ngTime = ngAt ? Date.parse(ngAt) : null;
-  // 時刻の破損は成功とみなさず、異なるタイムゾーン表記も実時刻で比較する。
-  if ((okAt && !Number.isFinite(okTime)) || (ngAt && !Number.isFinite(ngTime))) return { state: "unknown" };
-  if (ngAt && (!okAt || ngTime > okTime)) return { state: "ng", note: rec.note || "" };
+  const hasOk = okAt !== null && okAt !== undefined && okAt !== "";
+  const hasNg = ngAt !== null && ngAt !== undefined && ngAt !== "";
+  if (!hasOk && !hasNg) return { state: "none" };
+  const parse = (stamp) => {
+    if (typeof stamp !== "string") return NaN;
+    // jobStatus と Actions はタイムゾーン必須。歩数の既存ローカル時刻表記は維持。
+    if (check.source === "job" || check.source === "gh") {
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.exec(stamp);
+      if (!m) return NaN;
+      const [year,month,day,hour,minute,second] = m.slice(1).map(Number);
+      if (year < 1000 || month < 1 || month > 12 || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate() ||
+          hour > 23 || minute > 59 || second > 59) return NaN;
+    }
+    return Date.parse(stamp);
+  };
+  const okTime = hasOk ? parse(okAt) : null;
+  const ngTime = hasNg ? parse(ngAt) : null;
+  // 破損、未来の時刻、時差不明は成功扱いも停止扱いもしない。
+  if (!Number.isFinite(now) || (hasOk && (!Number.isFinite(okTime) || okTime > now)) ||
+      (hasNg && (!Number.isFinite(ngTime) || ngTime > now))) return { state: "unknown" };
+  if (hasNg && (!hasOk || ngTime > okTime)) return { state: "ng", note: rec.note || "" };
   const ageH = (now - okTime) / 3600000;
   return ageH > check.everyHours + GRACE_HOURS ? { state: "late" } : { state: "ok" };
 }
@@ -68,7 +83,7 @@ export function fromSteps(rows) {
 }
 
 // jobStatus/{job} = {okAt, ngAt, ngNote}
-export const fromJobDoc = (d) => ({ okAt: d?.okAt || null, ngAt: d?.ngAt || null, note: d?.ngNote || "" });
+export const fromJobDoc = (d) => ({ okAt: d?.okAt ?? null, ngAt: d?.ngAt ?? null, note: d?.ngNote || "" });
 
 export function jst(iso) {
   if (!iso) return "—";
