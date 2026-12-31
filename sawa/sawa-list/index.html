@@ -13,7 +13,11 @@ main {max-width:34rem;margin:auto;padding:1rem}
 button,input {font:inherit;min-height:44px;box-sizing:border-box}
 button {padding:.35rem .8rem}
 input {display:block;margin:.5rem 0;width:10rem}
-table{width:100%;border-collapse:collapse;text-align:left} th,td{padding:.4rem;border-bottom:1px solid currentColor;vertical-align:top;overflow-wrap:anywhere} th:first-child,th:last-child{width:4.4rem} #fixture{margin:1.1rem 0} </style>
+table{width:100%;border-collapse:collapse;text-align:left} th,td{padding:.4rem;border-bottom:1px solid currentColor;vertical-align:top;overflow-wrap:anywhere} th:first-child,th:last-child{width:4.4rem} #fixture{margin:1.1rem 0} 
+/* W-39: a1共通の明暗リンク色。訪問済みも同じ色に揃える。 */
+a:link,a:visited{color:#7fa8bd}
+@media(prefers-color-scheme:light){a:link,a:visited{color:#0a6c96}}
+</style>
 </head>
 <body><main>
 <p><a href="../">a2 に戻る</a></p>
