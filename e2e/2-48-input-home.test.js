@@ -13,11 +13,17 @@ for (const path of ["src/m8/index.html","src/m12/index.html"]) {
     assert.ok(links.some(m => m[1] === "../../"), "元の戻り先");
   });
 }
-test("トップ(index.template.html)の頭に「入力は a2」", () => {
+test("トップの公開済みa2入口はログイン前から表示し、既存一覧は認証後のみ", () => {
   const html = readFileSync(new URL("../index.template.html", import.meta.url), "utf8");
-  const content = html.slice(html.indexOf('<div id="content"'));
-  const links = [...content.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.equal(links[0][1], "https://moriyatakashi.github.io/a2/", "一覧の先頭");
+  const login = html.indexOf('<div id="login-gate">');
+  const content = html.indexOf('<div id="content" style="display:none;">');
+  const home = html.indexOf('<p class="input-home">');
+  assert.ok(home > html.indexOf("<h1>") && home < login && login < content);
+  const beforeLogin = html.slice(html.indexOf("<h1>"), login);
+  const links = [...beforeLogin.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(links.length, 1, "公開するリンクはa2トップのみ");
+  assert.equal(links[0][1], "https://moriyatakashi.github.io/a2/");
   assert.ok(links[0][2].startsWith("入力は a2"));
   assert.ok(links[0][0].includes("min-height:44px"));
+  assert.ok(!html.slice(content).includes('<p class="input-home">'), "二重表示しない");
 });
