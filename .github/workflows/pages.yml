@@ -85,6 +85,11 @@ jobs:
         run: node scripts/apply-cache-busters.mjs
       - name: Remove node_modules from deploy artifact
         run: rm -rf node_modules
+      # W-45: 旧歩数CSVはリポジトリに残し、Pagesの公開成果物だけから除く。
+      - name: Exclude paused public step-count CSV
+        run: |
+          rm -f -- ikoma/task1/steps.csv
+          test ! -e ikoma/task1/steps.csv
       - name: Setup Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact
