@@ -64,3 +64,18 @@ test("時差表記が異なっても実時刻で成功と失敗を比較", () =>
   assert.equal(judge(daily, { okAt: "2026-10-17T11:00:00+09:00", ngAt: "2026-10-17T03:00:00Z" }, NOW).state, "ng");
   assert.equal(judge(daily, { okAt: "2026-10-17T03:00:00Z", ngAt: "2026-10-17T11:00:00+09:00" }, NOW).state, "ok");
 });
+
+test("未来の成功・失敗、時計不成立はunknown", () => {
+  assert.equal(judge(daily, {okAt: ago(-1)}, NOW).state,"unknown");
+  assert.equal(judge(daily, {okAt: ago(1), ngAt: ago(-1)}, NOW).state,"unknown");
+  assert.equal(judge(daily, {okAt: ago(1)}, NaN).state,"unknown");
+  for(const stamp of [0,false,{}]) assert.equal(judge(daily,fromJobDoc({okAt:stamp}),NOW).state,"unknown");
+  assert.equal(judge(daily, {okAt: new Date(NOW).toISOString()}, NOW).state,"ok");
+});
+test("jobStatusとActionsは時差不明・実在しない日時を成功扱いしない", () => {
+ for (const source of ["job","gh"]) {
+  const c={...daily,source};
+  for(const stamp of ["2026-10-17T11:00:00","2026-02-30T05:00:00Z","2026-10-16T24:00:00Z","2026-10-17T11:00:00+99:00"])assert.equal(judge(c,{okAt:stamp},NOW).state,"unknown");
+  assert.equal(judge(c,{okAt:"2026-10-17T11:00:00.123456+09:00"},NOW).state,"ok");
+ }
+});
