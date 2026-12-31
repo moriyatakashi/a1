@@ -27,8 +27,12 @@ export function judge(check, rec, now) {
   if (!rec || rec.error) return { state: "unknown", note: rec?.error || "" };
   const { okAt, ngAt } = rec;
   if (!okAt && !ngAt) return { state: "none" };
-  if (ngAt && (!okAt || ngAt > okAt)) return { state: "ng", note: rec.note || "" };
-  const ageH = (now - Date.parse(okAt)) / 3600000;
+  const okTime = okAt ? Date.parse(okAt) : null;
+  const ngTime = ngAt ? Date.parse(ngAt) : null;
+  // 時刻の破損は成功とみなさず、異なるタイムゾーン表記も実時刻で比較する。
+  if ((okAt && !Number.isFinite(okTime)) || (ngAt && !Number.isFinite(ngTime))) return { state: "unknown" };
+  if (ngAt && (!okAt || ngTime > okTime)) return { state: "ng", note: rec.note || "" };
+  const ageH = (now - okTime) / 3600000;
   return ageH > check.everyHours + GRACE_HOURS ? { state: "late" } : { state: "ok" };
 }
 
@@ -68,7 +72,9 @@ export const fromJobDoc = (d) => ({ okAt: d?.okAt || null, ngAt: d?.ngAt || null
 
 export function jst(iso) {
   if (!iso) return "—";
-  const d = new Date(Date.parse(iso) + 9 * 3600000);
+  const time = Date.parse(iso);
+  if (!Number.isFinite(time)) return "—";
+  const d = new Date(time + 9 * 3600000);
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }

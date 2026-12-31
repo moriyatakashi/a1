@@ -52,3 +52,15 @@ test("歩数は at のいちばん新しいもの、jobStatus はそのまま", 
   assert.equal(jst("2026-10-16T18:02:00Z"), "10/17 03:02");
   assert.equal(jst(null), "—");
 });
+
+// W-2: 壊れた時刻を成功扱いせず、表記の時差によって新旧を逆転させない。
+test("不正な成功・失敗時刻はunknown", () => {
+  assert.equal(judge(daily, { okAt: "invalid" }, NOW).state, "unknown");
+  assert.equal(judge(daily, { okAt: ago(1), ngAt: "invalid" }, NOW).state, "unknown");
+  assert.equal(judge(daily, { ngAt: "invalid" }, NOW).state, "unknown");
+  assert.equal(jst("invalid"), "—");
+});
+test("時差表記が異なっても実時刻で成功と失敗を比較", () => {
+  assert.equal(judge(daily, { okAt: "2026-10-17T11:00:00+09:00", ngAt: "2026-10-17T03:00:00Z" }, NOW).state, "ng");
+  assert.equal(judge(daily, { okAt: "2026-10-17T03:00:00Z", ngAt: "2026-10-17T11:00:00+09:00" }, NOW).state, "ok");
+});
