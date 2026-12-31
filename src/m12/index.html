@@ -15,16 +15,16 @@
   }
   .new-entry-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
   .lane-form-label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.65rem;
+    font-size: 0.875rem;
     color: var(--ink-soft); display: block; margin: 8px 0 4px;
   }
   .field-input, .field-textarea {
-    width: 100%; font-size: 0.85rem; padding: 7px 9px; border: 1px solid var(--line);
+    width: 100%; min-height: 44px; font-size: 16px; padding: 9px 11px; border: 1px solid var(--line);
     border-radius: 5px; background: var(--input-bg); color: var(--ink); font-family: inherit; box-sizing: border-box;
   }
   .field-textarea { resize: vertical; min-height: 92px; }
   .new-entry-submit {
-    margin-top: 10px; font-size: 0.8rem; padding: 8px 16px; border: 1px solid var(--accent);
+    width: 100%; min-height: 44px; margin-top: 10px; font-size: 1rem; padding: 8px 16px; border: 1px solid var(--accent);
     border-radius: 6px; background: transparent; color: var(--accent); font-weight: 600; cursor: pointer;
   }
   .post-result { font-size: 0.78rem; color: var(--ink-soft); margin-top: 8px; min-height: 1.2em; }
@@ -62,15 +62,15 @@
 
   <div id="content" style="display:none;">
     <div class="new-entry-card">
-      <div class="new-entry-title">bb に書く</div>
-      <label class="lane-form-label">タイトル</label>
+      <div class="new-entry-title">メモを追加（bb）</div>
+      <label class="lane-form-label" for="newTitle">タイトル（必須）</label>
       <input class="field-input" id="newTitle" type="text">
 
-      <label class="lane-form-label">本文(任意)</label>
+      <label class="lane-form-label" for="newBody">本文（任意）</label>
       <textarea class="field-textarea" id="newBody"></textarea>
 
       <button class="new-entry-submit" type="button" id="btnAdd">追加する</button>
-      <div class="post-result" id="postResult"></div>
+      <div class="post-result" id="postResult" role="status"></div>
     </div>
 
     <div class="af-head">開いているもの <span id="bbCount"></span></div>
