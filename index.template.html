@@ -116,6 +116,9 @@
 </head>
 <body>
   <h1>路歴（a1）</h1>
+  <!-- 公開済みのa2入口だけはログイン前にも表示。既存の非公開一覧は認証後のまま -->
+    <!-- 2027-01-01 統廃合 案A: 入力は a2 にまとめる。a1 は見る・既存の記録の側 -->
+    <p class="input-home"><a href="https://moriyatakashi.github.io/a2/" style="display:inline-flex;align-items:center;min-height:44px">入力は a2（入力入口）</a></p>
   <!-- ab-162(2026-10-10): 一覧は持ち主がログインしたときだけ出す(URL を知らない人が各ページへたどれないように) -->
   <div id="login-gate">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -128,8 +131,6 @@
     <p id="status">未ログイン(ログインすると一覧が出ます)</p>
   </div>
   <div id="content" style="display:none;">
-    <!-- 2027-01-01 統廃合 案A: 入力は a2 にまとめる。a1 は見る・既存の記録の側 -->
-    <p class="input-home"><a href="https://moriyatakashi.github.io/a2/" style="display:inline-flex;align-items:center;min-height:44px">入力は a2（入力入口）</a></p>
   <div id="jobAlert" class="job-alert" role="status" hidden></div>
   <a class="gate-link" href="src/bc/"><span>7つの関門</span>›</a>
   <p id="weather" class="weather" hidden></p>
