@@ -13,6 +13,7 @@ let _visits = null;       // 開いたときに読んだ visits(読めなけれ�
 let _visitsReady = null;
 let _here = null;         // いま出している場所 {lat, lng, pref, city, town, place}(住所が取れなければ pref などは null)
 let _locating = false;
+let _saving = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -87,7 +88,7 @@ function renderJudge() {
 
 // ①今の場所を取って町名を出す
 async function locate() {
-  if (_locating) return;
+  if (_locating || _saving) return;
   _locating = true;
   $("btnSave").disabled = true;
   $("btnRelocate").disabled = true;
@@ -119,7 +120,7 @@ async function locate() {
 
 // ③押したら保存(押した時刻で記録する)
 async function onSave() {
-  if (!_here) return;
+  if (!_here || _saving || _locating || $("btnSave").disabled) return;
   if (!window.__credential) {
     if (window.aaShowLoginGate) window.aaShowLoginGate();
     return;
@@ -127,11 +128,14 @@ async function onSave() {
   const date = todayStr();
   const time = hhmm(new Date());
   const btn = $("btnSave");
+  const here = _here; // 保存ボタンを押した場所を固定する
+  _saving = true;
   btn.disabled = true;
+  $("btnRelocate").disabled = true;
   $("hereSaved").textContent = "保存しています…";
   try {
-    const saved = await saveVisit({ place: _here.place, date, time, lat: _here.lat, lng: _here.lng,
-      pref: _here.pref, city: _here.city, town: _here.town }, _visits);
+    const saved = await saveVisit({ place: here.place, date, time, lat: here.lat, lng: here.lng,
+      pref: here.pref, city: here.city, town: here.town }, _visits);
     if (_visits) _visits.push(saved);
     const gran = GRAN_LABEL[saved.autoPointGranularity];
     const notes = [gran && `初${gran}で自動加点`, saved.roundPoint && "今日あちこち回ったので1点", saved.bridgePoint && `${saved.bridgePoint}を渡ったので1点`].filter(Boolean);
@@ -139,7 +143,11 @@ async function onSave() {
     renderJudge(); // 保存した分が「前回」になる
   } catch (e) {
     $("hereSaved").textContent = e && e.code ? saveErrorText(e) : "エラー: " + ((e && e.message) || String(e));
+    $("hereSaved").textContent += "。保存済みか訪問地図で確認してから押し直してください。";
     btn.disabled = false;
+  } finally {
+    _saving = false;
+    $("btnRelocate").disabled = false;
   }
 }
 
