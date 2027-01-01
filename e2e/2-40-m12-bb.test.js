@@ -125,15 +125,21 @@ test("m12: note を足すと notes に1件と noteMeta に印", async () => {
   assert.ok(writes.some((x) => x.col === "bbThreads" && x.id === "b1" && x.noteMeta));
 });
 
-test("m12: 書けないときは失敗を出す", async () => {
-  const { dialogs, result } = await openM12({ deny: true }, async (page) => {
+test("m12: 書けないときは入力を保持し、ボタンの下に失敗を出す", async () => {
+  const { dialogs, result, title, body, writes, errors } = await openM12({ deny: true }, async (page) => {
     await page.fill("#newTitle", "書けないメモ");
+    await page.fill("#newBody", "残しておく本文");
     await page.click("#btnAdd");
     await page.waitForFunction(() => !document.getElementById("btnAdd").disabled);
-    return { result: await page.textContent("#postResult") };
+    return { result: await page.textContent("#postResult"), title: await page.inputValue("#newTitle"), body: await page.inputValue("#newBody") };
   });
   assert.doesNotMatch(result, /追加しました/);
-  assert.ok(dialogs.some((d) => /bb に書けませんでした/.test(d)), dialogs.join("|"));
+  assert.match(result, /書けませんでした.*本人ログイン/);
+  assert.equal(title, "書けないメモ");
+  assert.equal(body, "残しておく本文");
+  assert.deepEqual(writes, []);
+  assert.deepEqual(dialogs, []);
+  assert.deepEqual(errors, []);
 });
 
 test("m12: スマホのメモ入力欄と追加ボタンは押しやすく、ラベルから入力できる", async () => {
