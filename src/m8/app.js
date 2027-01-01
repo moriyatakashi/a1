@@ -36,8 +36,11 @@ function getPosition() {
 
 // 住所(県・市・町)を調べる。取れなければ null
 async function reverseGeocode(lat, lng) {
+  // 住所検索だけで入力が止まらないよう、8秒で既存の座標保存へ戻す。
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=ja`);
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=ja`, { signal: controller.signal });
     if (!res.ok) return null;
     const addr = (await res.json()).address || {};
     return {
@@ -47,6 +50,8 @@ async function reverseGeocode(lat, lng) {
     };
   } catch {
     return null;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
