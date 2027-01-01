@@ -88,20 +88,30 @@ function init() {
   const elBody = document.getElementById("newBody");
   const elSubmit = document.getElementById("btnAdd");
   const elResult = document.getElementById("postResult");
+  let saving = false;
   elSubmit.addEventListener("click", async () => {
-    const title = elTitle.value.trim();
+    if (saving) return;
+    const titleDraft = elTitle.value, bodyDraft = elBody.value;
+    const title = titleDraft.trim();
     if (!title) { elTitle.focus(); return; }
+    saving = true;
     elSubmit.disabled = true;
+    elTitle.readOnly = elBody.readOnly = true;
+    elResult.textContent = "追加しています…";
     try {
-      const r = await createBb({ title, body: elBody.value.trim() });
-      elTitle.value = "";
-      elBody.value = "";
+      const r = await createBb({ title, body: bodyDraft.trim() });
+      if (elTitle.value === titleDraft && elBody.value === bodyDraft) {
+        elTitle.value = "";
+        elBody.value = "";
+      }
       elResult.textContent = `追加しました: bb-${r.seq}`;
       renderList();
     } catch (e) {
-      elResult.textContent = "";
-      alert("追加に失敗しました: " + (isDenied(e) ? "bb に書けませんでした(この端末でログインし直してください)" : e.message));
+      elResult.textContent = isDenied(e) ? "書けませんでした。入力を残したまま、本人ログインを確認してください。" : "追加結果を確認できません。入力は残しています。開いているものを確認してから再試行してください。";
+      if (!isDenied(e)) void renderList();
     } finally {
+      saving = false;
+      elTitle.readOnly = elBody.readOnly = false;
       elSubmit.disabled = false;
     }
   });
